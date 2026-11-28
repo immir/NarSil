@@ -397,6 +397,17 @@ echo "$out" | grep -qP '^Screen\trace\tRace$'
 echo "== ...and the new character starts with an empty message log"
 echo "$out" | awk '/^messages:/{n++} n==2' | sed -n 2p | grep -q '^state='  # nothing between the header and the final state line
 
+echo "== after a death the splash offers a new game, not Continue; a living character still gets Continue"
+rm -rf "$work/data"
+run "${birth[@]}" @die @enter @prompt >/dev/null 2>&1
+out=$(run @prompt @answer=0 2>&1)
+echo "$out" | grep -qP '^#O\t1\tNew game\t'
+refute grep -qP '^#O\t1\tContinue\t' <<<"$out"
+rm -rf "$work/data"
+run "${birth[@]}" ^x @enter >/dev/null 2>&1 || true
+out=$(run @prompt 2>&1)
+echo "$out" | grep -qP '^#O\t1\t(Continue|New game)\t'
+
 echo "== saved builds: Save build only at turn 0 (0x40000); the build is kept and bought again for a new character"
 rm -rf "$work/data"
 out=$(run "${birth[@]}" @ctx @run=6 @run=4 @ctx 2>/dev/null)
@@ -417,6 +428,13 @@ printf 'build=Big\nrace=%s\nhouse=%s\nsex=Male\nstats=0 0 0 0\nskills=3 3 3 3 2 
 out=$(run @answer=0 @answer=1 @text= @answer=0 @answer=0 @esc @act=21 @prompt @answer=-1 2>&1)
 refute grep -q 'builds-note' <<<"$out"
 echo "$out" | grep -qP '^Melee/3/\d+\tArchery/3/\d+\tEvasion/3/\d+\tStealth/3/\d+\tPerception/2/\d+\tWill/2/\d+\tSmithing/2/\d+\tSong/2/\d+$'
+echo "== ...a build made with the fixed-experience option is bought under it, whatever the option is now"
+rm -rf "$work/data"; mkdir -p "$work/data/user"
+printf 'build=Rich\nrace=%s\nhouse=%s\nsex=Male\nstats=0 0 0 0\nskills=9 9 9 9 9 9 9 9\noath=0\nfixed=1\n' "$race" "$house" > "$work/data/user/builds.txt"
+out=$(run @answer=0 @answer=1 @text= @answer=0 @answer=0 @esc @act=21 @prompt @answer=-1 2>&1)
+refute grep -q 'builds-note' <<<"$out"
+echo "$out" | grep -qP '^Melee/9/\d+\tArchery/9/\d+\tEvasion/9/\d+\tStealth/9/\d+\tPerception/9/\d+\tWill/9/\d+\tSmithing/9/\d+\tSong/9/\d+$'
+
 echo "== ...and a build can be deleted"
 rm -rf "$work/data"
 out=$(run "${birth[@]}" @act=20 @answer=4 @text=Fighter @answer=-1 @messages @die @enter @prompt @answer=5 @prompt @answer=1 @prompt @answer=2 @prompt @answer=0 @prompt 2>&1)

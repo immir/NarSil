@@ -837,6 +837,8 @@ void build_run_birth(const struct player_build *b)
 	for (const struct player_sex *x = sexes; x; x = x->next) if (streq(x->name, b->sex)) s = x;
 
 	cmdq_execute(CTX_BIRTH);
+	/* The experience the build was made with: choosing the race sets the starting experience from this option. */
+	player->opts.opt[OPT_birth_fixed_exp] = b->fixed_exp;
 	run_birth_choice(CMD_CHOOSE_RACE, r->ridx);
 	run_birth_choice(CMD_CHOOSE_HOUSE, h->hidx - first_house);
 	run_birth_choice(CMD_CHOOSE_SEX, s ? s->sidx : 0);

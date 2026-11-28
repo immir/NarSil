@@ -151,10 +151,10 @@ static void summary(void)
  * Stages
  * ------------------------------------------------------------------------ */
 
-/* The experience a new character has to spend, as the birth options stand. */
-static int available_exp(void)
+/* The experience a build starts with: it is made, and bought again, under the option it was saved with. */
+static int build_budget(const struct player_build *b)
 {
-	return OPT(player, birth_fixed_exp) ? z_info->fixed_exp : z_info->start_exp;
+	return b->fixed_exp ? z_info->fixed_exp : z_info->start_exp;
 }
 
 /* "Delete a saved build": pick one to remove, or go back. */
@@ -188,16 +188,18 @@ static enum birth_stage builds_stage(void)
 		if (n == 0) return scratch;
 		begin("builds", "Saved builds");
 		para("Make the same character again: its race, house, stats, skills and abilities are bought for you. "
-			"You have %d experience to spend.", available_exp());
+			"Each build starts with the experience it was made with.");
 		option(1, "Create a new character", "Choose everything yourself", NULL);
 		for (int i = 0; i < n; i++) {
 			const struct player_build *b = &list[i];
 			const int cost = build_exp_cost(b);
 			char names[1200] = "";
 			for (int k = 0; k < b->n_abilities; k++) my_strcat(names, format("%s%s", k ? ", " : "", b->ability[k].name), sizeof(names));
-			option(cost >= 0 && cost <= available_exp(), b->name,
-				format("%s of %s · %d abilit%s · %d experience", b->race, b->house, b->n_abilities,
-					b->n_abilities == 1 ? "y" : "ies", cost),
+			/* Always offered: one that costs more than you have is bought as far as it goes, and the next screen says so. */
+			option(cost >= 0, b->name,
+				format("%s of %s · %d abilit%s · %d experience%s", b->race, b->house, b->n_abilities,
+					b->n_abilities == 1 ? "y" : "ies", cost,
+					cost > build_budget(b) ? format(" (it starts with %d: bought as far as it goes)", build_budget(b)) : ""),
 				names[0] ? names : "No abilities.");
 		}
 		option(1, "Delete a saved build", NULL, NULL);
@@ -565,6 +567,29 @@ static bool strip_markup(char *s)
 	return marked;
 }
 
+/* A character who has died leaves its savefile behind (the next birth starts from it), so a marker says the splash screen
+ * should offer a new game rather than Continue; it goes once a living character is loaded or born. */
+static void dead_marker_path(char *path, size_t len)
+{
+	path_build(path, len, ANGBAND_DIR_USER, "dead");
+}
+
+static void dead_marker_set(void)
+{
+	char path[1024];
+	dead_marker_path(path, sizeof(path));
+	ang_file *const f = file_open(path, MODE_WRITE, FTYPE_TEXT);
+	if (f) file_close(f);
+}
+
+static void dead_marker_clear(game_event_type type, game_event_data *data, void *user)
+{
+	char path[1024];
+	(void)type; (void)data; (void)user;
+	dead_marker_path(path, sizeof(path));
+	if (file_exists(path)) file_delete(path);
+}
+
 enum welcome_choice native_welcome(void)
 {
 	char path[1024], line[1024], prose[2048] = "";
@@ -584,7 +609,9 @@ enum welcome_choice native_welcome(void)
 	if (fp) file_close(fp);
 	para("Version %s (engine %s)", NB_APP_VERSION, buildver);
 	/* A character to carry on with, or the start of a new one */
-	option(1, file_exists(savefile) ? "Continue" : "New game", NULL, NULL);
+	char dead[1024];
+	dead_marker_path(dead, sizeof(dead));
+	option(1, file_exists(savefile) && !file_exists(dead) ? "Continue" : "New game", NULL, NULL);
 	option(1, "Tutorial", "A short guided dungeon; your own character is untouched.", NULL);
 	if (z_info->game_silq)
 		option(1, "Play NarSil instead", "NarSil itself; each game keeps its own characters and saves.", NULL);
@@ -718,6 +745,7 @@ void native_death_screen(void)
 		: "You have been slain";
 	/* Written now, while the death is the last thing in the message log: the death screen's Share dump sends it. */
 	const bool dumped = native_write_dump();
+	dead_marker_set();
 	while (!play_again) {
 		begin("death", fate);
 		if (!player->escaped && !streq(player->died_from, "Retiring"))
@@ -748,6 +776,7 @@ void native_death_screen(void)
 void native_birth_init(void)
 {
 	event_add_handler(EVENT_ENTER_BIRTH, on_enter_birth, NULL);
+	event_add_handler(EVENT_ENTER_GAME, dead_marker_clear, NULL);
 	birth_hook = native_do_birth;
 	death_hook = native_death_screen;
 	tutorial_textblock_show_hook = native_tutorial_note;
