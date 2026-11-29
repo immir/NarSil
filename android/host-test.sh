@@ -423,7 +423,7 @@ echo "== ...the same character comes back: the skills and the ability are bought
 echo "$out" | grep -qP '^0\t2\t1\t\d+\t\t[A-Z]'
 echo "== ...a build with more purchases than the command queue holds (20) comes back whole"
 rm -rf "$work/data"; mkdir -p "$work/data/user"
-race=$(echo "$out" | grep -oP '^#O\t1\tFighter\t\K[^·]*?(?= of )'); house=$(echo "$out" | grep -oP '^#O\t1\tFighter\t[^·]*? of \K[^·]*(?= · )')
+race=$(echo "$out" | grep -oP '^#O\t1\tFighter\tSaved build · \K[^·]*?(?= of )'); house=$(echo "$out" | grep -oP '^#O\t1\tFighter\tSaved build · [^·]*? of \K[^·]*(?= · )')
 printf 'build=Big\nrace=%s\nhouse=%s\nsex=Male\nstats=0 0 0 0\nskills=3 3 3 3 2 2 2 2\noath=0\nfixed=0\n' "$race" "$house" > "$work/data/user/builds.txt"
 out=$(run @answer=0 @answer=1 @text= @answer=0 @answer=0 @esc @act=21 @prompt @answer=-1 2>&1)
 refute grep -q 'builds-note' <<<"$out"

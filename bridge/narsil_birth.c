@@ -181,15 +181,19 @@ static void delete_build_stage(void)
  */
 static enum birth_stage builds_stage(void)
 {
+	/* A build switches the fixed-experience option to the one it was made with; coming back here (Back from a later screen) puts
+	 * the player's own setting back, so choosing a build never changes the next character. */
+	static bool build_set_option, own_fixed;
+	if (build_set_option) { player->opts.opt[OPT_birth_fixed_exp] = own_fixed; build_set_option = false; }
 	for (;;) {
 		struct player_build list[BUILD_MAX];
 		const int n = builds_load(list, BUILD_MAX);
 		const enum birth_stage scratch = quickstart_allowed ? BIRTH_QUICKSTART : BIRTH_RACE_CHOICE;
 		if (n == 0) return scratch;
-		begin("builds", "Saved builds");
-		para("Make the same character again: its race, house, stats, skills and abilities are bought for you. "
-			"Each build starts with the experience it was made with.");
-		option(1, "Create a new character", "Choose everything yourself", NULL);
+		begin("builds", "New character");
+		para("Choose everything yourself, or pick one of your saved builds to make the same character again: "
+			"its race, house, stats, skills and abilities are bought for you, with the experience it was made with.");
+		option(1, "Create a new character", "Choose the race, house, stats and skills yourself", NULL);
 		for (int i = 0; i < n; i++) {
 			const struct player_build *b = &list[i];
 			const int cost = build_exp_cost(b);
@@ -197,7 +201,7 @@ static enum birth_stage builds_stage(void)
 			for (int k = 0; k < b->n_abilities; k++) my_strcat(names, format("%s%s", k ? ", " : "", b->ability[k].name), sizeof(names));
 			/* Always offered: one that costs more than you have is bought as far as it goes, and the next screen says so. */
 			option(cost >= 0, b->name,
-				format("%s of %s · %d abilit%s · %d experience%s", b->race, b->house, b->n_abilities,
+				format("Saved build · %s of %s · %d abilit%s · %d experience%s", b->race, b->house, b->n_abilities,
 					b->n_abilities == 1 ? "y" : "ies", cost,
 					cost > build_budget(b) ? format(" (it starts with %d: bought as far as it goes)", build_budget(b)) : ""),
 				names[0] ? names : "No abilities.");
@@ -209,6 +213,8 @@ static enum birth_stage builds_stage(void)
 		if (a >= 1 && a <= n) {
 			const struct player_build *b = &list[a - 1];
 			build_clear_pending();
+			own_fixed = OPT(player, birth_fixed_exp);
+			build_set_option = true;
 			build_run_birth(b);
 			if (build_shortfall(b) > 0) {
 				begin("builds-note", "Not the whole build");
