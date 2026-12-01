@@ -522,6 +522,54 @@ static bool same_text(const struct text *a, const struct text *b)
 }
 
 /**
+ * Write the changes of one kill.  A change already given for an earlier kill (the same level, the same line) is not
+ * repeated: a unique's death often reshapes the same level the same way, and the same item with other numbers is
+ * a different line, so it is still shown.  Returns how many lines were written.
+ */
+static int put_changes(ang_file *f, const struct text *changes, struct text *seen)
+{
+	const char *header = NULL;
+	bool header_out = false;
+	int shown = 0;
+
+	for (int i = 0; i < changes->n; i++) {
+		const char *line = changes->line[i];
+
+		if (line[0] != ' ') {
+			header = line;
+			header_out = false;
+			if (strstr(line, "different terrain")) {
+				/* A whole level as it then is: given once, as one change */
+				char key[8192];
+				int end = i + 1;
+
+				my_strcpy(key, line, sizeof(key));
+				for (; end < changes->n && changes->line[end][0] == ' '; end++) my_strcat(key, changes->line[end], sizeof(key));
+				if (!text_has(seen, key)) {
+					text_add(seen, "%s", key);
+					for (int k = i; k < end; k++) file_putf(f, "        %s\n", changes->line[k]);
+					shown++;
+				}
+				i = end - 1;
+			}
+			continue;
+		}
+		{
+			char key[2048];
+
+			assert(header);
+			strnfmt(key, sizeof(key), "%s|%s", header, line);
+			if (text_has(seen, key)) continue;
+			text_add(seen, "%s", key);
+			if (!header_out) { file_putf(f, "        %s\n", header); header_out = true; }
+			file_putf(f, "        %s\n", line);
+			shown++;
+		}
+	}
+	return shown;
+}
+
+/**
  * The provisos for a seed: for each unique met on a level, what the other levels become once it has been killed
  * (at any one of the levels it is met on), and whatever artefacts it carried or dropped have been made.
  */
@@ -532,6 +580,7 @@ static void put_provisos(ang_file *f, const struct gen_baseline *baseline, const
 	struct text *changes = mem_zalloc((size_t)n_sites * sizeof(*changes));
 	int *variant_of = mem_zalloc((size_t)n_sites * sizeof(*variant_of));
 	bool *done = mem_zalloc((size_t)n_sites * sizeof(*done));
+	struct text seen = { 0 };
 	int n_variants = 0;
 	bool heading = false;
 
@@ -579,10 +628,11 @@ static void put_provisos(ang_file *f, const struct gen_baseline *baseline, const
 				if (sites[u].race == sites[s].race && same_text(&changes[u], &changes[t]))
 					file_putf(f, " or %d ft v%d", sites[u].depth * 50, sites[u].visit + 1);
 			file_putf(f, ":\n");
-			for (int i = 0; i < changes[t].n; i++) file_putf(f, "        %s\n", changes[t].line[i]);
+			if (!put_changes(f, &changes[t], &seen)) file_putf(f, "        its changes are all given above\n");
 		}
 	}
 
+	text_free(&seen);
 	for (int v = 0; v < n_variants; v++) levels_free(&variants[v].levels);
 	for (int s = 0; s < n_sites; s++) text_free(&changes[s]);
 	mem_free(variants);
@@ -628,7 +678,8 @@ void spoil_seeds(const char *fname, uint32_t first_seed, uint32_t last_seed, int
 				 "After \" = \": what the item gives you (modifiers, sustains, resists, slays, abilities); \"bad:\" its drawbacks.\n");
 	if (provisos)
 		file_putf(f, "Under \"If a boss is killed earlier\": the other levels of that seed generated again with that unique dead\n"
-					 "and its loot (artefacts included) already made; - is what is gone, + what is new.\n");
+					 "and its loot (artefacts included) already made; - is what is gone, + what is new.  A change is given once, for\n"
+					 "the first kill that makes it: later kills leave it out, unless the item then has other numbers.\n");
 	file_putf(f, "\n");
 
 	for (uint32_t seed = first_seed; seed <= last_seed; seed++) {
