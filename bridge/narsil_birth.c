@@ -54,7 +54,8 @@ enum birth_stage {
 	BIRTH_BACK = -1, BIRTH_RESET = 0, BIRTH_QUICKSTART, BIRTH_RACE_CHOICE, BIRTH_HOUSE_CHOICE,
 	BIRTH_SEX_CHOICE, BIRTH_STAT_POINTS, BIRTH_SKILL_POINTS, BIRTH_NAME_CHOICE, BIRTH_AHW_CHOICE,
 	BIRTH_HISTORY_CHOICE, BIRTH_FINAL_CONFIRM, BIRTH_COMPLETE,
-	BIRTH_BUILDS	/* saved builds (this bridge's own stage; asked right after the reset) */
+	BIRTH_BUILDS,	/* saved builds (this bridge's own stage; asked right after the reset) */
+	BIRTH_OPTIONS	/* confirm the birth options that are on (this bridge's own stage; after sex) */
 };
 
 static const char *const skill_names_b[] = {
@@ -301,6 +302,36 @@ static enum birth_stage choice_stage(enum birth_stage current)
 	}
 }
 
+static int birth_options_on(void)
+{
+	int n = 0;
+	for (int i = 0; i < OPT_MAX; i++)
+		if (option_type(i) == OP_BIRTH && player->opts.opt[i]) n++;
+	return n;
+}
+
+/* After sex, before any experience is spent: the birth options that are on, to keep or change. */
+static enum birth_stage options_stage(const bool backwards)
+{
+	for (;;) {
+		if (!birth_options_on()) return backwards ? BIRTH_SEX_CHOICE : BIRTH_STAT_POINTS;
+		begin("birth-options", "Birth options");
+		para("These birth options are on for this character. They change how the game is played, and cannot be changed once it begins.");
+		for (int i = 0; i < OPT_MAX; i++)
+			if (option_type(i) == OP_BIRTH && player->opts.opt[i]) para("%s", option_desc(i));
+		option(1, "Keep them and continue", NULL, NULL);
+		option(1, "Change birth options", NULL, NULL);
+		const int32_t a = ask_screen();
+		if (a == NB_SCREEN_OPTIONS || a == 1) {
+			native_options_birth();
+			birth_sync_exp(player);
+			continue;
+		}
+		if (a < 0) return BIRTH_SEX_CHOICE;
+		return BIRTH_STAT_POINTS;
+	}
+}
+
 static struct { int spent[STAT_MAX], inc[STAT_MAX], left; } stat_pts;
 
 static void on_stat_points(game_event_type type, game_event_data *data, void *user)
@@ -517,10 +548,14 @@ void native_do_birth(void)
 				next = choice_stage(current);
 				if (next == BIRTH_BACK) next = current - 1;
 				if (next == BIRTH_QUICKSTART) next = BIRTH_RESET;
+				if (current == BIRTH_SEX_CHOICE && next == BIRTH_STAT_POINTS) next = BIRTH_OPTIONS;
+				break;
+			case BIRTH_OPTIONS:
+				next = options_stage(false);
 				break;
 			case BIRTH_STAT_POINTS:
 				next = stats_stage();
-				if (next == BIRTH_BACK) next = BIRTH_SEX_CHOICE;
+				if (next == BIRTH_BACK) next = options_stage(true);
 				break;
 			case BIRTH_SKILL_POINTS: {
 				const int action = native_skill_points(CTX_BIRTH, prev == BIRTH_STAT_POINTS);

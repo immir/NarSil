@@ -129,7 +129,7 @@ choose_seed=(@answer=0 @answer=1001 @answer=$seed_opt @answer=-1)
 echo "== seeded levels: the seed typed at birth, not the harness's own randomness, fixes the first level"
 seeded_map() {
     rm -rf "$work/data"
-    NARSIL_SEED=$1 run "${choose_seed[@]}" @answer=0 @answer=0 @answer=0 @answer=2 @answer=2 @text= "@text=$2" @answer=0 @answer=0 @esc @map 2>/dev/null
+    NARSIL_SEED=$1 run "${choose_seed[@]}" @answer=0 @answer=0 @answer=0 @answer=0 @answer=2 @answer=2 @text= "@text=$2" @answer=0 @answer=0 @esc @map 2>/dev/null
 }
 map_a=$(seeded_map 7 424242); map_b=$(seeded_map 99 424242); map_c=$(seeded_map 7 424243)
 echo "$map_a" | grep -q '^map '
@@ -140,12 +140,23 @@ rm -rf "$work/data"
 echo "== fixed experience (Sil-Q's birth option): 50,000 to spend at birth, and descending adds none"
 fixed_opt=$((1000 + $(awk 'index($0, "OP(birth_fixed_exp,") == 1 {print n; exit} /^OP\(/ {n++}' "$root/src/list-options.h")))
 spend=(@act=23 @prompt @answer=-1)
-out=$(run @answer=0 @answer=1001 @answer=$fixed_opt @answer=-1 "${birth[@]:1}" "${spend[@]}" @depth=4 @act=1 @esc "${spend[@]}" "${quit[@]}" 2>/dev/null)
+out=$(run @answer=0 @answer=1001 @answer=$fixed_opt @answer=-1 "${birth[@]:1:3}" @answer=0 "${birth[@]:4}" "${spend[@]}" @depth=4 @act=1 @esc "${spend[@]}" "${quit[@]}" 2>/dev/null)
 [ "$(echo "$out" | grep -cP '^Skills\t50000$')" = 2 ]
 rm -rf "$work/data"
 out=$(run "${birth[@]}" "${spend[@]}" @depth=4 @act=1 @esc "${spend[@]}" "${quit[@]}" 2>/dev/null)
 [ "$(echo "$out" | grep -P '^Skills\t' | sed -n 1p)" = "$(printf 'Skills\t5000')" ]
 [ "$(echo "$out" | grep -P '^Skills\t' | sed -n 2p | cut -f2)" -gt 5000 ]
+rm -rf "$work/data"
+
+echo "== birth options that are on are confirmed after sex, before experience is spent; with none on there is no such screen"
+out=$(run @answer=0 @answer=1001 @answer=$fixed_opt @answer=-1 @answer=0 @answer=0 @answer=0 @prompt @answer=1 @prompt @answer=-1 @prompt @answer=-1 @prompt)
+[ "$(echo "$out" | grep -cP '^Screen\tbirth-options\t')" = 2 ]
+echo "$out" | grep -q 'Fixed experience: gain 50,000'
+[ "$(echo "$out" | grep -cP '^Screen\tsex\t')" = 1 ]
+rm -rf "$work/data"
+out=$(run @answer=0 @answer=0 @answer=0 @answer=0 @prompt)
+refute grep -qP '^Screen\tbirth-options\t' <<<"$out"
+echo "$out" | grep -qP '^Screen\tstats\t'
 rm -rf "$work/data"
 
 eat=(); for _ in 1 2 3 4 5; do eat+=(E @prompt @pick=0); done
@@ -163,7 +174,7 @@ if [ "$game" = silq ]; then
     echo "$out" | grep -qx 'prompt kind=0'
     echo "== NarSil-Q: Fletch is an action on plain arrows once you have Fletchery (not a bar button)"
     rm -rf "$work/data"
-    archer=(@answer=0 @answer=1001 @answer=$fixed_opt @answer=-1 "${birth[@]:1:4}" @answer=101 @answer=101 @answer=101 "${birth[@]:5}")
+    archer=(@answer=0 @answer=1001 @answer=$fixed_opt @answer=-1 "${birth[@]:1:3}" @answer=0 "${birth[@]:4:1}" @answer=101 @answer=101 @answer=101 "${birth[@]:5}")
     out=$(run "${archer[@]}" @arrows @act=15 @answer=1002 @prompt @answer=-1 @act=21 @prompt @answer=-1 "${quit[@]}" 2>/dev/null)
     refute grep -qP '^#A\t1\tFletch$' <<<"$out"
     fletchery=$(echo "$out" | awk -F'\t' '/^[0-9]\t[0-9]\t/ { if ($6 == "Fletchery") { print n; exit } n++ }')
@@ -474,7 +485,7 @@ echo "$out" | grep -qP '^#O\t1019\t1\t0\tAlways pickup items'
 echo "$out" | grep -qP '^#N\t10000\tHitpoint warning\t5\t'
 echo "$out" | grep -qP '^#O\t1046\t0\t1\tDisconnected stairs'
 rm -rf "$work/data"
-out=$(run @answer=0 @answer=1001 @prompt @answer=1046 @prompt @answer=-1 @answer=0 @answer=0 @answer=0 @answer=2 @answer=2 @text= @answer=0 @answer=0 @esc "${quit[@]}")
+out=$(run @answer=0 @answer=1001 @prompt @answer=1046 @prompt @answer=-1 @answer=0 @answer=0 @answer=0 @answer=0 @answer=2 @answer=2 @text= @answer=0 @answer=0 @esc "${quit[@]}")
 echo "$out" | grep -qP '^#O\t1046\t1\t0\tDisconnected stairs'
 
 echo "== native pack: expand an item, act on it, the pack reopens with the result"
@@ -596,7 +607,7 @@ rm -rf "$work/data"
 out=$(run @answer=0 @answer=0 @answer=0 @answer=0 @answer=2 @answer=2 @prompt @text=Bilbo @prompt)
 [ "$(echo "$out" | grep -c 'Dungeon seed')" -eq 0 ]
 rm -rf "$work/data"
-out=$(run "${choose_seed[@]}" @answer=0 @answer=0 @answer=0 @answer=2 @answer=2 @prompt @text=Bilbo @prompt)
+out=$(run "${choose_seed[@]}" @answer=0 @answer=0 @answer=0 @answer=0 @answer=2 @answer=2 @prompt @text=Bilbo @prompt)
 [ "$(echo "$out" | grep -c 'Dungeon seed')" -eq 1 ]
 
 echo "== panel: pack, character, skills (bought points kept across tabs), abilities; smithing design kept across tabs"

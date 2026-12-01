@@ -697,7 +697,7 @@ static int32_t birth_start_exp(const struct player *p)
  * instance from the quickstart screen).  Experience already spent on skills
  * stays spent; if the new total cannot cover it, the skills are cleared.
  */
-static void birth_sync_exp(struct player *p)
+void birth_sync_exp(struct player *p)
 {
 	const int32_t delta = birth_start_exp(p) - p->exp;
 	if (!delta) return;

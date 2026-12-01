@@ -257,7 +257,7 @@ fun TextPrompt(p: GameState.Prompt.Text, onCancel: () -> Unit) {
             OutlinedTextField(text, { t -> if (t.toByteArray().size <= p.maxBytes) text = t.replace('\n', ' ') },
                               singleLine = !long, minLines = if (long) 4 else 1)
         },
-        confirmButton = { TextButton(onClick = { N.nativeAnswerText(text.trim()) }) { Text("Ui.Good") } },
+        confirmButton = { TextButton(onClick = { N.nativeAnswerText(text.trim()) }) { Text("OK") } },
         dismissButton = {
             Row {
                 if (p.random) TextButton(onClick = { N.nativeAnswer(N.TEXT_RANDOM) }) { Text("Random") }

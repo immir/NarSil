@@ -15,6 +15,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -145,7 +147,23 @@ private fun DrawScope.drawPad(lit: Int, marked: Set<Int>) {
             val mid = topLeft + Offset(k.width / 2, k.height / 2)
             val ink = when { dir == lit || mark -> Color.White; dim -> Color(0x55FFFFFF); else -> Color(0xCCFFFFFF) }
             ARROW_ANGLE[dir]?.let { a -> translate(mid.x, mid.y) { rotate(a, Offset.Zero) { drawPath(arrow, ink) } } }
-                ?: drawCircle(ink, key * 0.07f, mid)
+                ?: drawCircle(Color.White.copy(alpha = if (dim) 0.4f else if (lit == 5) 1f else 0.8f), key * 0.07f, mid)
+        }
+    }
+    drawSpokes(key, pressed = lit == 5, dim = marked.isNotEmpty())
+}
+
+/** Faint dotted lines running from the centre toward each key: the way a swipe from the centre goes. */
+private fun DrawScope.drawSpokes(key: Float, pressed: Boolean, dim: Boolean) {
+    val unit = key / 50f
+    val alpha = if (dim) 0.15f else if (pressed) 0.8f else 0.38f
+    val stroke = Stroke(width = 2f * unit, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1f, 5f * unit)))
+    val c = Offset(size.width / 2f, size.height / 2f)
+    ARROW_ANGLE.values.forEach { a ->
+        translate(c.x, c.y) {
+            rotate(a, Offset.Zero) {
+                drawLine(Color.White.copy(alpha = alpha), Offset(key * 0.4f, 0f), Offset(key * 0.84f, 0f), stroke.width, stroke.cap, stroke.pathEffect)
+            }
         }
     }
 }

@@ -116,12 +116,13 @@ struct Dpad: View {
                     let ink = Color.white.opacity(on || mark ? 1.0 : dim ? 0.33 : 0.8)
                     if dir == 5 {
                         let d: CGFloat = k * 0.14
-                        ctx.fill(Path(ellipseIn: CGRect(x: r.midX - d / 2, y: r.midY - d / 2, width: d, height: d)), with: .color(ink))
+                        ctx.fill(Path(ellipseIn: CGRect(x: r.midX - d / 2, y: r.midY - d / 2, width: d, height: d)), with: .color(Color.white.opacity(dim ? 0.4 : on ? 1.0 : 0.8)))
                     } else {
                         ctx.fill(Self.arrow(at: CGPoint(x: r.midX, y: r.midY), dir: dir, key: k), with: .color(ink))
                     }
                 }
             }
+            Self.drawSpokes(&ctx, centre: CGPoint(x: sz.width / 2, y: sz.height / 2), key: k, pressed: lit == 5, dim: !marked.isEmpty)
         }
         .frame(width: size, height: size)
         .contentShape(Rectangle())
@@ -139,6 +140,19 @@ struct Dpad: View {
     }
 
     private static let names: [(Int, String)] = [(8, "north"), (9, "north-east"), (6, "east"), (3, "south-east"), (2, "south"), (1, "south-west"), (4, "west"), (7, "north-west")]
+
+    /// Faint dotted lines running from the centre toward each key: the way a swipe from the centre goes.
+    private static func drawSpokes(_ ctx: inout GraphicsContext, centre: CGPoint, key: CGFloat, pressed: Bool, dim: Bool) {
+        let unit = key / 50
+        var spokes = Path()
+        for i in 0..<8 {
+            let theta = CGFloat(i) * .pi / 4, c = cos(theta), s = sin(theta)
+            spokes.move(to: CGPoint(x: centre.x + c * key * 0.4, y: centre.y + s * key * 0.4))
+            spokes.addLine(to: CGPoint(x: centre.x + c * key * 0.84, y: centre.y + s * key * 0.84))
+        }
+        ctx.stroke(spokes, with: .color(Color.white.opacity(dim ? 0.15 : pressed ? 0.8 : 0.38)),
+                   style: StrokeStyle(lineWidth: 2 * unit, lineCap: .round, dash: [0.1, 5 * unit]))
+    }
 
     /// A small triangle pointing along `dir`.
     private static func arrow(at mid: CGPoint, dir: Int, key: CGFloat) -> Path {
