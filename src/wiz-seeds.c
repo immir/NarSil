@@ -79,6 +79,8 @@ static bool notable_monster(const struct monster *mon, int depth)
 /* The lines describing one level */
 struct text {
 	char **line;
+	char **tag;       /* for an ego item's line: which item it is (kind and ego), else NULL */
+	int *score;       /* for a tagged line: how good it is (the sum of its bonuses) */
 	int n, cap;
 	uint32_t layout;  /* a hash of the level's terrain (levels only) */
 };
@@ -94,14 +96,20 @@ static void text_add(struct text *t, const char *fmt, ...)
 	if (t->n == t->cap) {
 		t->cap = t->cap ? 2 * t->cap : 16;
 		t->line = mem_realloc(t->line, (size_t)t->cap * sizeof(*t->line));
+		t->tag = mem_realloc(t->tag, (size_t)t->cap * sizeof(*t->tag));
+		t->score = mem_realloc(t->score, (size_t)t->cap * sizeof(*t->score));
 	}
+	t->tag[t->n] = NULL;
+	t->score[t->n] = 0;
 	t->line[t->n++] = string_make(buf);
 }
 
 static void text_free(struct text *t)
 {
-	for (int i = 0; i < t->n; i++) string_free(t->line[i]);
+	for (int i = 0; i < t->n; i++) { string_free(t->line[i]); string_free(t->tag[i]); }
 	mem_free(t->line);
+	mem_free(t->tag);
+	mem_free(t->score);
 	*t = (struct text){ 0 };
 }
 
@@ -109,6 +117,17 @@ static bool text_has(const struct text *t, const char *line)
 {
 	for (int i = 0; i < t->n; i++) if (streq(t->line[i], line)) return true;
 	return false;
+}
+
+/* Mark the line just added as an ego item, so that a repeat of it can be left out of the listing */
+static void text_tag_ego(struct text *t, const struct object *obj)
+{
+	int score = obj->att + obj->evn + obj->dd * obj->ds + obj->pd * obj->ps;
+
+	if (!obj->ego || obj->artifact || !t->n) return;
+	for (int i = 0; i < OBJ_MOD_MAX; i++) score += obj->modifiers[i];
+	t->tag[t->n - 1] = string_make(format("%s|%s", obj->kind->name, obj->ego->name));
+	t->score[t->n - 1] = score;
 }
 
 /* Object names, joined with "; " by join_names() */
@@ -369,6 +388,7 @@ static void level_text(struct chunk *c, int depth, int visit, struct text *t, st
 				if (!notable_object(obj, depth)) continue;
 				object_line(name, sizeof(name), obj);
 				text_add(t, "item (%d,%d) %s", x, y, name);
+				text_tag_ego(t, obj);
 			}
 	for (int y = 0; y < c->height; y++)
 		for (int x = 0; x < c->width; x++)
@@ -453,10 +473,32 @@ static void levels_free(struct seed_levels *s)
 	*s = (struct seed_levels){ 0 };
 }
 
-static void put_level_text(ang_file *f, int depth, int visit, const struct text *t, const char *indent)
+/**
+ * The listing of one level of a seed.  An ego item met before (the same kind and ego, on any earlier level of the
+ * seed) is left out, unless this one is better: its bonuses add up to more than any so far.  `best` has a line per
+ * ego item seen, with its best score.  A level with nothing left to say is not listed.
+ */
+static void put_level_listing(ang_file *f, int depth, int visit, const struct text *t, struct text *best)
 {
-	file_putf(f, "%s%d ft v%d\n", indent, depth * 50, visit + 1);
-	for (int i = 0; i < t->n; i++) file_putf(f, "%s  %s\n", indent, t->line[i]);
+	bool header = false;
+
+	for (int i = 0; i < t->n; i++) {
+		if (t->tag[i]) {
+			int k = 0;
+
+			while (k < best->n && !streq(best->line[k], t->tag[i])) k++;
+			if (k < best->n) {
+				if (t->score[i] <= best->score[k]) continue;
+				best->score[k] = t->score[i];
+			} else {
+				text_add(best, "%s", t->tag[i]);
+				best->score[best->n - 1] = t->score[i];
+			}
+		}
+		if (!header) file_putf(f, "%d ft v%d\n", depth * 50, visit + 1);
+		header = true;
+		file_putf(f, "  %s\n", t->line[i]);
+	}
 }
 
 /* Two uniques' kills make the same changes if they are the same unique with the same artefacts in its loot */
@@ -669,7 +711,8 @@ void spoil_seeds(const char *fname, uint32_t first_seed, uint32_t last_seed, int
 			  max_depth * 50, visits, visits == 1 ? "" : "s");
 	file_putf(f, "A seed gives the same levels only on the same game, version and data.  Each level is listed as for\n"
 				 "a character diving straight down, with nothing found yet and no unique dead; levels with nothing\n"
-				 "notable are left out.  An artefact can exist once per game, so the first one you see is the real one.\n"
+				 "notable are left out.  An artefact can exist once per game, so the first one you see is the real one.  An ego\n"
+				 "item met again on a later level is left out, unless this one has better bonuses than any before it.\n"
 				 "  item (x,y)   an artefact, ego item or out-of-depth item      forge (x,y)   a forge\n"
 				 "  chest (x,y)  what is in a chest (only the notable things)    vault NAME    a greater vault\n"
 				 "  boss NAME    a unique, with what it carries and drops          mon NAME      an out-of-depth monster\n"
@@ -692,15 +735,18 @@ void spoil_seeds(const char *fname, uint32_t first_seed, uint32_t last_seed, int
 			for (int visit = 0; visit < visits; visit++)
 				make_level(baseline, depth, visit, NULL, level_at(&levels, depth, visit), sites, &n_sites);
 
+		struct text seen_egos = { 0 };
+
 		file_putf(f, "######## Seed %u\n", seed);
 		for (int depth = 1; depth <= max_depth; depth++)
 			for (int visit = 0; visit < visits; visit++) {
 				const struct text *t = level_at(&levels, depth, visit);
 
-				if (t->n) put_level_text(f, depth, visit, t, "");
+				put_level_listing(f, depth, visit, t, &seen_egos);
 			}
 		if (provisos && n_sites) put_provisos(f, baseline, &levels, sites, n_sites);
 		file_putf(f, "\n");
+		text_free(&seen_egos);
 		levels_free(&levels);
 	}
 	file_close(f);

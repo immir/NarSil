@@ -71,6 +71,9 @@ to the weight in pounds, and a lighter weapon (or bow) scores critical hits more
 Each level is shown as for a character diving straight down, one after the other, with nothing yet found and no
 unique yet dead.  The same command with the same seed always writes the same catalog.
 
+An ego item that turns up again on a later level of the same seed (the same kind of item with the same ego) is
+left out, unless this one has better bonuses than any before it, so only the first, and any improvement, is shown.
+
 Provisos
 --------
 
@@ -79,7 +82,8 @@ artefact that exists.  So after each seed's levels comes a list, for each unique
 levels become once that unique has been killed (at any one of the levels it is met on) and the artefacts it
 carried or dropped have been made.  The levels are generated again with that state, so the lists are exact:
 ``- line`` is something that is gone, ``+ line`` something new.  The unique's own other appearances are simply
-gone and are not repeated.  Where the level's terrain itself comes out different (a pit of uniques, say, built
+gone and are not repeated.  A change is given once, for the first kill that makes it; a later kill that makes
+the same change leaves it out.  Where the level's terrain itself comes out different (a pit of uniques, say, built
 without the one that was killed) the whole level is shown again as it then is.  One kill at a time is
 considered, not combinations.
 
