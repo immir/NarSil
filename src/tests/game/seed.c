@@ -438,10 +438,10 @@ static int test_carried_objects_leave_the_sequence(void *state) {
 
 /* The seed catalog is the same every time, names what the levels hold, and changes with the seed. */
 static int test_catalog_is_reproducible(void *state) {
-	spoil_seeds("SeedCat1", 5150, 5150, 8, 2, false);
+	spoil_seeds("SeedCat1", 5150, 5150, 8, 2);
 	Rand_state_seed(1);
-	spoil_seeds("SeedCat2", 5150, 5150, 8, 2, false);
-	spoil_seeds("SeedCat3", 5151, 5151, 8, 2, false);
+	spoil_seeds("SeedCat2", 5150, 5150, 8, 2);
+	spoil_seeds("SeedCat3", 5151, 5151, 8, 2);
 	char *one = slurp("SeedCat1"), *two = slurp("SeedCat2"), *three = slurp("SeedCat3");
 
 	require(strlen(one) > 300);
@@ -463,12 +463,12 @@ static int test_catalog_is_reproducible(void *state) {
 
 /* A range of seeds is each seed's catalog in turn, under a heading of its own. */
 static int test_catalog_range(void *state) {
-	spoil_seeds("SeedRange", 5150, 5152, 6, 2, false);
+	spoil_seeds("SeedRange", 5150, 5152, 6, 2);
 	char *range = slurp("SeedRange");
 
 	require(strstr(range, "Seeds 5150 to 5152") != NULL);
 	for (uint32_t seed = 5150; seed <= 5152; seed++) {
-		spoil_seeds("SeedOne", seed, seed, 6, 2, false);
+		spoil_seeds("SeedOne", seed, seed, 6, 2);
 		char *one = slurp("SeedOne");
 		const char *levels = strstr(one, format("######## Seed %u\n", seed));
 
@@ -482,30 +482,37 @@ static int test_catalog_range(void *state) {
 	ok;
 }
 
-/* The provisos add to a seed's catalog without changing what it lists, and are the same every time. */
-static int test_catalog_provisos(void *state) {
-	spoil_seeds("SeedPlain", 5150, 5158, 12, 3, false);
-	spoil_seeds("SeedProv", 5150, 5158, 12, 3, true);
-	spoil_seeds("SeedProv2", 5150, 5158, 12, 3, true);
-	char *plain = slurp("SeedPlain"), *prov = slurp("SeedProv"), *prov2 = slurp("SeedProv2");
+/* A boss is taken as killed once its first level is made: it is listed there only, and the catalog is the same every time. */
+static int test_catalog_kills_first_boss(void *state) {
+	spoil_seeds("SeedKill1", 5150, 5158, 12, 3);
+	spoil_seeds("SeedKill2", 5150, 5158, 12, 3);
+	char *a = slurp("SeedKill1"), *b = slurp("SeedKill2");
+	int bosses = 0;
 
-	require(streq(prov, prov2));
-	require(strstr(prov, "  If a boss is killed earlier") != NULL);
-	require(strstr(plain, "  If a boss is killed earlier") == NULL);
-	/* every level line of the plain catalog (they begin "NN ft v" and are indented) is in the one with provisos */
-	for (const char *line = strstr(plain, "######## Seed"); *line; line = strchr(line, '\n') ? strchr(line, '\n') + 1 : line + strlen(line)) {
-		if (strncmp(line, "  item (", 8) && strncmp(line, "  boss ", 7) && strncmp(line, "  chest (", 9)) continue;
-		char text[600];
-		my_strcpy(text, line, sizeof(text));
-		if (strchr(text, '\n')) *strchr(text, '\n') = '\0';
-		require(strstr(prov, text) != NULL);
+	require(streq(a, b));
+	require(strstr(a, "If a boss is killed earlier") == NULL);
+	/* within a seed, no boss is listed twice */
+	for (char *seed = strstr(a, "######## Seed"); seed; ) {
+		char *next = strstr(seed + 1, "######## Seed");
+		char *end = next ? next : seed + strlen(seed);
+
+		for (char *p = strstr(seed, "  boss "); p && p < end; p = strstr(p + 1, "  boss ")) {
+			char name[80];
+			const char *q = p + 7;
+			size_t n = strcspn(q, "(");
+
+			my_strcpy(name, q, MIN(n, sizeof(name)));
+			for (char *r = strstr(p + 7 + n, name); r && r < end; r = strstr(r + 1, name))
+				if (!strncmp(r - 7, "  boss ", 7)) require(false);
+			bosses++;
+		}
+		seed = next;
 	}
-	mem_free(plain);
-	mem_free(prov);
-	mem_free(prov2);
-	file_delete("SeedPlain");
-	file_delete("SeedProv");
-	file_delete("SeedProv2");
+	require(bosses > 0);
+	mem_free(a);
+	mem_free(b);
+	file_delete("SeedKill1");
+	file_delete("SeedKill2");
 	ok;
 }
 
@@ -526,6 +533,6 @@ struct test tests[] = {
 	{ "objects a monster carries leave the level's sequence alone", test_carried_objects_leave_the_sequence },
 	{ "the seed catalog is reproducible", test_catalog_is_reproducible },
 	{ "a range of seeds is each seed in turn", test_catalog_range },
-	{ "the provisos add to the catalog without changing it", test_catalog_provisos },
+	{ "a boss is taken as killed once its first level is made", test_catalog_kills_first_boss },
 	{ NULL, NULL }
 };

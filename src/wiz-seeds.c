@@ -7,11 +7,10 @@
  * monsters, and what those monsters carry and would drop.  The same seed on the same game, version and data
  * gives the same catalog, and the same levels in play.
  *
- * Levels are generated independently, as for a character who dives straight down: what a particular game
- * changes along the way (artefacts it has found, uniques it has killed, the forge drought) is not tracked.
- * Each seed ends with provisos for the uniques ("bosses"): what the other levels look like if one of them
- * has been killed (and so its loot, artefacts included, has been made).  They are exact: the other levels
- * are generated again with that state.
+ * Levels are made in order, depth by depth and visit by visit, for a character who dives straight down and kills
+ * each unique ("boss") where it is first met: once a level is made, the uniques on it are dead for the levels after,
+ * and the artefacts in their loot have been made.  What else a game changes along the way (artefacts it has found,
+ * the forge drought) is not tracked.
  *
  * This work is free software; you can redistribute it and/or modify it
  * under the terms of either:
@@ -82,7 +81,6 @@ struct text {
 	char **tag;       /* for an ego item's line: which item it is (kind and ego), else NULL */
 	int *score;       /* for a tagged line: how good it is (the sum of its bonuses) */
 	int n, cap;
-	uint32_t layout;  /* a hash of the level's terrain (levels only) */
 };
 
 static void text_add(struct text *t, const char *fmt, ...)
@@ -111,12 +109,6 @@ static void text_free(struct text *t)
 	mem_free(t->tag);
 	mem_free(t->score);
 	*t = (struct text){ 0 };
-}
-
-static bool text_has(const struct text *t, const char *line)
-{
-	for (int i = 0; i < t->n; i++) if (streq(t->line[i], line)) return true;
-	return false;
 }
 
 /* Mark the line just added as an ego item, so that a repeat of it can be left out of the listing */
@@ -363,10 +355,6 @@ static void level_text(struct chunk *c, int depth, int visit, struct text *t, st
 {
 	char name[160], carried[1024], dropped[1536];
 
-	t->layout = 2166136261u;
-	for (int y = 0; y < c->height; y++)
-		for (int x = 0; x < c->width; x++)
-			t->layout = (t->layout ^ (uint32_t)square(c, loc(x, y))->feat) * 16777619u;
 	for (int y = 0; y < c->height; y++)
 		for (int x = 0; x < c->width; x++)
 			for (const struct object *obj = square_object(c, loc(x, y)); obj; obj = obj->next) {
@@ -431,17 +419,18 @@ static int forges_given(int depth, int visit)
 }
 
 /**
- * Generate the level for a depth and visit of the current seed and describe it.  With `killed`, the character has
- * already killed that unique: it is dead, and the artefacts in its loot have been made.
+ * Generate the level for a depth and visit of the current seed and describe it.  The character is taken to have killed
+ * every unique in `sites` (those met on the levels before this one): each is dead, and the artefacts in its loot have
+ * been made.  The uniques met on this level are added to `sites`.
  */
-static void make_level(const struct gen_baseline *baseline, int depth, int visit, const struct site *killed,
-					   struct text *t, struct site *sites, int *n_sites)
+static void make_level(const struct gen_baseline *baseline, int depth, int visit, struct text *t,
+					   struct site *sites, int *n_sites)
 {
 	level_discard(player);
 	gen_baseline_restore(player, baseline);
-	if (killed) {
-		r_info[killed->race->ridx].max_num = 0;
-		for (int i = 0; i < killed->n_art; i++) mark_artifact_created(killed->art[i], true);
+	for (int k = 0; k < *n_sites; k++) {
+		r_info[sites[k].race->ridx].max_num = 0;
+		for (int i = 0; i < sites[k].n_art; i++) mark_artifact_created(sites[k].art[i], true);
 	}
 	if (z_info->rule_forge_depths) player->fixed_forge_count = forges_given(depth, visit);
 	player->depth = depth;
@@ -501,192 +490,10 @@ static void put_level_listing(ang_file *f, int depth, int visit, const struct te
 	}
 }
 
-/* Two uniques' kills make the same changes if they are the same unique with the same artefacts in its loot */
-static bool same_kill(const struct site *a, const struct site *b)
-{
-	if (a->race != b->race || a->n_art != b->n_art) return false;
-	for (int i = 0; i < a->n_art; i++) if (a->art[i] != b->art[i]) return false;
-	return true;
-}
-
-/* The levels as they are once a unique has been killed */
-struct variant {
-	struct site kill;
-	struct seed_levels levels;
-};
-
-/* Whether a line describes the boss `name` */
-static bool is_boss_line(const char *line, const char *name)
-{
-	const size_t n = strlen(name);
-
-	return !strncmp(line, "boss ", 5) && !strncmp(line + 5, name, n) && line[5 + n] == ' ';
-}
-
-/**
- * What changes elsewhere if the unique met at `site` is killed there, against the levels as listed: for each
- * level, the lines that are gone (-) and the lines that are new (+), or, if the terrain itself is different
- * (a room that needs living uniques is made differently), the whole level as it then is.  The unique's own
- * appearances, which are gone, are not repeated.
- */
-static void build_changes(const struct seed_levels *base, const struct variant *v, const struct site *site, struct text *out)
-{
-	for (int depth = 1; depth <= base->depths; depth++)
-		for (int visit = 0; visit < base->visits; visit++) {
-			const struct text *was = level_at(base, depth, visit), *now = level_at(&v->levels, depth, visit);
-			const int mark = out->n;
-
-			if (depth == site->depth && visit == site->visit) continue;
-			if (was->layout != now->layout) {
-				text_add(out, "%d ft v%d: different terrain, now", depth * 50, visit + 1);
-				for (int i = 0; i < now->n; i++) text_add(out, "  %s", now->line[i]);
-				if (!now->n) text_add(out, "  (nothing notable)");
-				continue;
-			}
-			for (int i = 0; i < was->n; i++)
-				if (!text_has(now, was->line[i]) && !is_boss_line(was->line[i], site->race->name)) {
-					if (out->n == mark) text_add(out, "%d ft v%d", depth * 50, visit + 1);
-					text_add(out, "  - %s", was->line[i]);
-				}
-			for (int i = 0; i < now->n; i++)
-				if (!text_has(was, now->line[i])) {
-					if (out->n == mark) text_add(out, "%d ft v%d", depth * 50, visit + 1);
-					text_add(out, "  + %s", now->line[i]);
-				}
-		}
-}
-
-static bool same_text(const struct text *a, const struct text *b)
-{
-	if (a->n != b->n) return false;
-	for (int i = 0; i < a->n; i++) if (!streq(a->line[i], b->line[i])) return false;
-	return true;
-}
-
-/**
- * Write the changes of one kill.  A change already given for an earlier kill (the same level, the same line) is not
- * repeated: a unique's death often reshapes the same level the same way, and the same item with other numbers is
- * a different line, so it is still shown.  Returns how many lines were written.
- */
-static int put_changes(ang_file *f, const struct text *changes, struct text *seen)
-{
-	const char *header = NULL;
-	bool header_out = false;
-	int shown = 0;
-
-	for (int i = 0; i < changes->n; i++) {
-		const char *line = changes->line[i];
-
-		if (line[0] != ' ') {
-			header = line;
-			header_out = false;
-			if (strstr(line, "different terrain")) {
-				/* A whole level as it then is: given once, as one change */
-				char key[8192];
-				int end = i + 1;
-
-				my_strcpy(key, line, sizeof(key));
-				for (; end < changes->n && changes->line[end][0] == ' '; end++) my_strcat(key, changes->line[end], sizeof(key));
-				if (!text_has(seen, key)) {
-					text_add(seen, "%s", key);
-					for (int k = i; k < end; k++) file_putf(f, "        %s\n", changes->line[k]);
-					shown++;
-				}
-				i = end - 1;
-			}
-			continue;
-		}
-		{
-			char key[2048];
-
-			assert(header);
-			strnfmt(key, sizeof(key), "%s|%s", header, line);
-			if (text_has(seen, key)) continue;
-			text_add(seen, "%s", key);
-			if (!header_out) { file_putf(f, "        %s\n", header); header_out = true; }
-			file_putf(f, "        %s\n", line);
-			shown++;
-		}
-	}
-	return shown;
-}
-
-/**
- * The provisos for a seed: for each unique met on a level, what the other levels become once it has been killed
- * (at any one of the levels it is met on), and whatever artefacts it carried or dropped have been made.
- */
-static void put_provisos(ang_file *f, const struct gen_baseline *baseline, const struct seed_levels *base,
-						 const struct site *sites, int n_sites)
-{
-	struct variant *variants = mem_zalloc((size_t)n_sites * sizeof(*variants));
-	struct text *changes = mem_zalloc((size_t)n_sites * sizeof(*changes));
-	int *variant_of = mem_zalloc((size_t)n_sites * sizeof(*variant_of));
-	bool *done = mem_zalloc((size_t)n_sites * sizeof(*done));
-	struct text seen = { 0 };
-	int n_variants = 0;
-	bool heading = false;
-
-	/* Each distinct kill is generated once */
-	for (int s = 0; s < n_sites; s++) {
-		int v;
-
-		for (v = 0; v < n_variants; v++) if (same_kill(&variants[v].kill, &sites[s])) break;
-		if (v == n_variants) {
-			struct variant *nv = &variants[n_variants++];
-
-			nv->kill = sites[s];
-			nv->levels = (struct seed_levels){ .level = mem_zalloc((size_t)base->depths * base->visits * sizeof(struct text)),
-											   .depths = base->depths, .visits = base->visits };
-			for (int depth = 1; depth <= base->depths; depth++)
-				for (int visit = 0; visit < base->visits; visit++)
-					make_level(baseline, depth, visit, &sites[s], level_at(&nv->levels, depth, visit), NULL, NULL);
-		}
-		variant_of[s] = v;
-		build_changes(base, &variants[v], &sites[s], &changes[s]);
-	}
-
-	/* By unique; kills with the same consequences are shown together */
-	for (int s = 0; s < n_sites; s++) {
-		bool any = false;
-
-		if (done[s]) continue;
-		for (int t = s; t < n_sites; t++) any = any || (sites[t].race == sites[s].race && changes[t].n);
-		for (int t = s; t < n_sites; t++) if (sites[t].race == sites[s].race) done[t] = true;
-		if (!any) continue;
-		if (!heading) file_putf(f, "  If a boss is killed earlier (what it carries and drops made too), other levels change:\n");
-		heading = true;
-		file_putf(f, "    %s, met at", sites[s].race->name);
-		for (int t = s, k = 0; t < n_sites; t++)
-			if (sites[t].race == sites[s].race) file_putf(f, "%s %d ft v%d", k++ ? "," : "", sites[t].depth * 50, sites[t].visit + 1);
-		file_putf(f, "; it is then gone from the others\n");
-		for (int t = s; t < n_sites; t++) {
-			bool listed = false;
-
-			if (sites[t].race != sites[s].race || !changes[t].n) continue;
-			for (int u = s; u < t; u++) listed = listed || (sites[u].race == sites[s].race && same_text(&changes[u], &changes[t]));
-			if (listed) continue;
-			file_putf(f, "      killed at %d ft v%d", sites[t].depth * 50, sites[t].visit + 1);
-			for (int u = t + 1; u < n_sites; u++)
-				if (sites[u].race == sites[s].race && same_text(&changes[u], &changes[t]))
-					file_putf(f, " or %d ft v%d", sites[u].depth * 50, sites[u].visit + 1);
-			file_putf(f, ":\n");
-			if (!put_changes(f, &changes[t], &seen)) file_putf(f, "        its changes are all given above\n");
-		}
-	}
-
-	text_free(&seen);
-	for (int v = 0; v < n_variants; v++) levels_free(&variants[v].levels);
-	for (int s = 0; s < n_sites; s++) text_free(&changes[s]);
-	mem_free(variants);
-	mem_free(changes);
-	mem_free(variant_of);
-	mem_free(done);
-}
-
 /**
  * Write the catalog for the seeds first_seed to last_seed, one section each.
  */
-void spoil_seeds(const char *fname, uint32_t first_seed, uint32_t last_seed, int max_depth, int visits, bool provisos)
+void spoil_seeds(const char *fname, uint32_t first_seed, uint32_t last_seed, int max_depth, int visits)
 {
 	ang_file *f = file_open(fname, MODE_WRITE, FTYPE_TEXT);
 	struct gen_baseline *baseline = gen_baseline_save(player);
@@ -710,7 +517,8 @@ void spoil_seeds(const char *fname, uint32_t first_seed, uint32_t last_seed, int
 	file_putf(f, ", levels at 50 ft to %d ft, %d visit%s each (v1 is the first level made at a depth, v2 the second, ...)\n",
 			  max_depth * 50, visits, visits == 1 ? "" : "s");
 	file_putf(f, "A seed gives the same levels only on the same game, version and data.  Each level is listed as for\n"
-				 "a character diving straight down, with nothing found yet and no unique dead; levels with nothing\n"
+				 "a character diving straight down, killing each unique where it is first met (it is gone from the\n"
+				 "levels after, and so is its loot); levels with nothing\n"
 				 "notable are left out.  An artefact can exist once per game, so the first one you see is the real one.  An ego\n"
 				 "item met again on a later level is left out, unless this one has better bonuses than any before it.\n"
 				 "  item (x,y)   an artefact, ego item or out-of-depth item      forge (x,y)   a forge\n"
@@ -719,10 +527,6 @@ void spoil_seeds(const char *fname, uint32_t first_seed, uint32_t last_seed, int
 				 "A weapon or bow shows its weight, which is rolled for each one: Strength adds damage sides up to the\n"
 				 "weight in pounds, and lighter weapons score critical hits more often.\n"
 				 "After \" = \": what the item gives you (modifiers, sustains, resists, slays, abilities); \"bad:\" its drawbacks.\n");
-	if (provisos)
-		file_putf(f, "Under \"If a boss is killed earlier\": the other levels of that seed generated again with that unique dead\n"
-					 "and its loot (artefacts included) already made; - is what is gone, + what is new.  A change is given once, for\n"
-					 "the first kill that makes it: later kills leave it out, unless the item then has other numbers.\n");
 	file_putf(f, "\n");
 
 	for (uint32_t seed = first_seed; seed <= last_seed; seed++) {
@@ -733,7 +537,7 @@ void spoil_seeds(const char *fname, uint32_t first_seed, uint32_t last_seed, int
 		seed_game = seed;
 		for (int depth = 1; depth <= max_depth; depth++)
 			for (int visit = 0; visit < visits; visit++)
-				make_level(baseline, depth, visit, NULL, level_at(&levels, depth, visit), sites, &n_sites);
+				make_level(baseline, depth, visit, level_at(&levels, depth, visit), sites, &n_sites);
 
 		struct text seen_egos = { 0 };
 
@@ -744,7 +548,6 @@ void spoil_seeds(const char *fname, uint32_t first_seed, uint32_t last_seed, int
 
 				put_level_listing(f, depth, visit, t, &seen_egos);
 			}
-		if (provisos && n_sites) put_provisos(f, baseline, &levels, sites, n_sites);
 		file_putf(f, "\n");
 		text_free(&seen_egos);
 		levels_free(&levels);

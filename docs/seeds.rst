@@ -48,8 +48,7 @@ The spoiler front end can list what a seed holds, so that you can pick a seed to
     ./narsil -mspoil -- -l catalog.txt -S 424242 -D 12 -V 3
 
 ``-l`` names the output file, ``-S`` is the seed or a range of them such as ``1-100``, ``-D`` the deepest
-level to list (default all), ``-V`` the number of visits to each depth (default 3) and ``-P 0`` leaves out the
-provisos (below), which is much faster.  Each seed is a section, and each level of it that has anything notable
+level to list (default all), ``-V`` the number of visits to each depth (default 3).  Each seed is a section, and each level of it that has anything notable
 is a heading ("250 ft v2" is the second level made at 250 feet) over one line for each of:
 
 * ``item (x,y)``: an artefact, an ego item or an out-of-depth item on the floor;
@@ -68,24 +67,19 @@ A weapon or bow also shows its weight, as in ``the Greatsword 'Glend' (-1,3d6) [
 ego weapons have their weight rolled around the base, and the weight matters: Strength adds damage sides only up
 to the weight in pounds, and a lighter weapon (or bow) scores critical hits more often.
 
-Each level is shown as for a character diving straight down, one after the other, with nothing yet found and no
-unique yet dead.  The same command with the same seed always writes the same catalog.
+Each level is shown as for a character diving straight down, one after the other, killing each unique where it is
+first met.  The same command with the same seed always writes the same catalog.
 
 An ego item that turns up again on a later level of the same seed (the same kind of item with the same ego) is
 left out, unless this one has better bonuses than any before it, so only the first, and any improvement, is shown.
 
-Provisos
---------
+Bosses
+------
 
 What a game has done changes later levels: a unique that has been killed is not made again, and neither is an
-artefact that exists.  So after each seed's levels comes a list, for each unique it meets, of what the *other*
-levels become once that unique has been killed (at any one of the levels it is met on) and the artefacts it
-carried or dropped have been made.  The levels are generated again with that state, so the lists are exact:
-``- line`` is something that is gone, ``+ line`` something new.  The unique's own other appearances are simply
-gone and are not repeated.  A change is given once, for the first kill that makes it; a later kill that makes
-the same change leaves it out.  Where the level's terrain itself comes out different (a pit of uniques, say, built
-without the one that was killed) the whole level is shown again as it then is.  One kill at a time is
-considered, not combinations.
+artefact that exists.  The catalog takes each unique as killed where it is first met (depth by depth, visit by visit):
+it is listed there, with what it carries and drops, and is gone from the levels after, whose items then include
+nothing it dropped twice.  A character who leaves a boss alive, or kills others first, gets other later levels.
 
 For NarSil-Q, use the launcher, which sets up NarSil-Q's data first::
 
@@ -94,8 +88,7 @@ For NarSil-Q, use the launcher, which sets up NarSil-Q's data first::
 Ready-made lists
 ================
 
-``docs/seed-lists/`` holds catalogs for seeds 1 to 1000, levels 1 to 12 (50 to 600 feet), three visits each, with
-provisos, ten files of a hundred seeds for each game::
+``docs/seed-lists/`` holds catalogs for seeds 1 to 1000, levels 1 to 12 (50 to 600 feet), three visits each, ten files of a hundred seeds for each game::
 
     narsil-seeds-1-100.txt  ...  narsil-seeds-901-1000.txt
     narsil-q-seeds-1-100.txt  ...  narsil-q-seeds-901-1000.txt
