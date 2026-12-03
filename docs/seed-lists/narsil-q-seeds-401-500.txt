@@ -1,4 +1,4 @@
-NarSil-Q 1.4.0-533-g436ccb789 seed catalog
+NarSil-Q 1.4.0-536-gcd895ab4d seed catalog
 Seeds 401 to 500, levels at 50 ft to 600 ft, 3 visits each (v1 is the first level made at a depth, v2 the second, ...)
 A seed gives the same levels only on the same game, version and data.  Each level is listed as for
 a character diving straight down, killing each unique where it is first met (it is gone from the
@@ -46,7 +46,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (17,13) a Human Skeleton
   item (99,36) 4 Daggers of Cuivienen (+0,1d5) <+3> 0.5 lb = +3 song, sustain dexterity, sustain grace, light
 250 ft v3
-  item (66,16) a Set of Gauntlets of Treachery (-1) [+0,1d1] <-1> {cursed} = Opportunist; bad: -1 strength, cursed
+  item (6,19) a Set of Gauntlets of Treachery (-1) [+0,1d1] <-1> {cursed} = Opportunist; bad: -1 strength, cursed
 300 ft v1
   forge (84,12)
 300 ft v2
@@ -152,12 +152,10 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 200 ft v2
   item (5,19) a Human Skeleton
 250 ft v1
-  item (83,16) a Battle Axe of the Firebeards (-3,3d4) 5.0 lb = regeneration, resist fire
-  item (81,18) a Human Skeleton
-  item (66,22) a Shortsword of Final Rest (+0,1d7) [+1] 2.5 lb = free action, slays undead
-  item (109,26) a Set of Gauntlets of Ladros (-1) [+0,1d1] = resist cold
-  item (108,27) a Staff of Majesty (6 charges)
-  boss Gorgol, the Butcher (108,4): drops a Staff of Slumber (4 charges)
+  item (26,9) a Human Skeleton
+  item (114,17) a Battle Axe of the Firebeards (-3,3d4) 5.0 lb = regeneration, resist fire
+  item (87,32) a Shortsword of Final Rest (+0,1d7) [+1] 2.5 lb = free action, slays undead
+  boss Gorgol, the Butcher (14,38): drops a Staff of Light (6 charges)
 250 ft v2
   item (66,19) a Human Skeleton
 250 ft v3
@@ -194,6 +192,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (117,9) an Amulet of Preservation
   boss Boldog, the Merciless (119,12): drops the Spear of Boldog (+0,1d12) 5.0 lb = protection from fear, slays wolves
 450 ft v1
+  item (67,17) a Set of Gauntlets of Ladros (-1) [+0,1d1] = resist cold
   item (31,38) a Staff of Dismay (4 charges)
 450 ft v2
   item (57,8) a Dagger of Cuivienen (+0,1d5) <+3> 0.5 lb = +3 song, sustain dexterity, sustain grace, light
@@ -258,13 +257,13 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 150 ft v1
   item (48,23) a Human Skeleton
 150 ft v2
-  item (38,15) a Potion of Disconnection
+  item (71,8) a Potion of Disconnection
 150 ft v3
   item (71,9) a Helm of Terror [-1,1d2] = bad: cowardice
   item (87,11) a Staff of Shadows (6 charges)
   item (23,12) a Dagger of Murder (+0,1d5) <+3> 0.5 lb = +3 stealth, Assassination
 200 ft v1
-  item (46,21) a Ring of Ered Luin <+1> = +1 will
+  item (52,11) a Ring of Ered Luin <+1> = +1 will
 200 ft v3
   boss Gorgol, the Butcher (10,14): drops a Ring of Strength
 250 ft v1
@@ -441,8 +440,9 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 150 ft v1
   item (25,26) a Ring of Bauglir's Vanguard
 150 ft v2
-  item (47,16) a Potion of Clarity
-  item (73,23) a Potion of Clarity
+  item (74,5) a Potion of Clarity
+  item (58,13) a Staff of Shadows (7 charges)
+  item (47,18) a Potion of Clarity
 150 ft v3
   item (67,29) a Human Skeleton
 200 ft v1
@@ -534,20 +534,20 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (28,16) a Staff of Shadows (7 charges)
   item (87,19) a Ring of Frost
 150 ft v3
-  item (62,12) a Potion of Clarity
-  item (64,15) a Ring of Warmth
+  item (61,10) a Potion of Clarity
+  item (11,20) a Ring of Warmth
 200 ft v1
-  item (36,15) a Staff of Shadows (5 charges)
-  item (71,24) an Amulet of Preservation
+  item (58,25) a Staff of Shadows (5 charges)
+  item (22,26) an Amulet of Preservation
 200 ft v3
   item (35,18) a Cloak of the Scarlet Heart [+1] = sustain constitution, resist bleeding
 250 ft v1
   item (33,8) a Human Skeleton
   item (43,27) 5 Daggers (Balanced) (+0,1d5) 0.5 lb = accurate
 250 ft v3
-  item (84,7) a Herb of Visions
-  item (113,24) a Quarterstaff of the Helcaraxe (+0,2d5) [+2] <+1> 7.0 lb = +1 constitution, resist cold
-  item (22,38) a Staff of Shadows (5 charges)
+  item (71,6) a Herb of Visions
+  item (15,25) a Quarterstaff of the Helcaraxe (+0,2d5) [+2] <+1> 7.0 lb = +1 constitution, resist cold
+  item (64,38) a Staff of Shadows (5 charges)
 300 ft v1
   item (9,4) a Helm of Brilliance [-1,1d2] = light
   item (62,26) a War Hammer of the Firebeards (-2,4d1) 4.5 lb = regeneration, resist fire
@@ -664,7 +664,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (48,26) a Set of Gauntlets of the Ironfists (-1) [+0,1d1] <-1, +1> = +1 constitution; bad: -1 dexterity
   item (64,37) a Longsword of Gondolin (+0,2d5) [+1] 2.0 lb = slays trolls/orcs
 250 ft v3
-  item (62,6) a Pair of Greaves of the Iron Hills [-1,1d2] = protection from fear, stand fast
+  item (87,27) a Pair of Greaves of the Iron Hills [-1,1d2] = protection from fear, stand fast
   boss Boldog, the Merciless (65,9): drops the Spear of Boldog (+0,1d12) 5.0 lb = protection from fear, slays wolves
 300 ft v1
   forge (56,16)
@@ -760,7 +760,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (37,10) a Great Axe (-4,4d4) 7.5 lb
   item (47,20) a Staff of Shadows (5 charges)
 200 ft v3
-  item (38,26) a Potion of Grace
+  item (48,7) a Potion of Grace
 300 ft v1
   item (84,23) a Mail Corslet of Blight (-1) [-3,2d4] = bad: vulnerable to poison
   item (58,31) a Staff of Warding (3 charges)
@@ -889,7 +889,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (45,25) a Human Skeleton
   item (14,28) a Potion of Grace
 200 ft v1
-  item (65,13) a Staff of Shadows (7 charges)
+  item (90,20) a Staff of Shadows (7 charges)
 250 ft v2
   boss Gorgol, the Butcher (86,22): drops a Flask of oil
 250 ft v3
@@ -981,13 +981,13 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 150 ft v1
   item (34,16) a Staff of Summoning (9 charges)
 150 ft v2
-  item (47,24) a Piece of Dark Bread
-  item (65,26) a Potion of Clarity
-  boss Gorgol, the Butcher (61,10): drops a Helm [-1,1d3]
+  item (45,7) a Potion of Clarity
+  item (27,8) a Piece of Dark Bread
 150 ft v3
   item (68,29) a Staff of Summoning (10 charges)
 200 ft v1
-  item (21,17) a Staff of Shadows (4 charges)
+  item (47,20) a Staff of Shadows (4 charges)
+  boss Gorgol, the Butcher (86,15): drops a Herb of Terror
 200 ft v2
   item (44,7) a Staff of Understanding (3 charges)
 250 ft v2
@@ -1076,7 +1076,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (79,21) a Bastard Sword (-2,3d3) [+1] 5.0 lb
   forge (79,24)
 100 ft v2
-  item (80,8) 21 Arrows of Gondolin = slays trolls/orcs
+  item (46,22) 21 Arrows of Gondolin = slays trolls/orcs
 150 ft v1
   item (15,10) a Human Skeleton
   item (69,10) a Potion of Clarity
@@ -1193,12 +1193,12 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (67,12) a Staff of Shadows (7 charges)
   boss Gorgol, the Butcher (56,10): drops a Potion of Healing
 200 ft v3
-  item (62,11) a Staff of Summoning (10 charges)
-  item (49,23) a Set of Gauntlets of Lorellin (-1) [+0,1d1] = medicine bonus
+  item (13,12) a Staff of Summoning (10 charges)
 250 ft v1
   item (61,30) a Shortbow of Lammoth (+0,1d7) 1.5 lb = resist poison; bad: danger, wrath
 250 ft v2
-  item (27,14) an Amulet of Preservation
+  item (40,6) a Dagger of Cuivienen (+0,1d5) <+1> 0.5 lb = +1 song, sustain dexterity, sustain grace, light
+  item (40,22) an Amulet of Preservation
 300 ft v1
   forge (81,23)
 300 ft v2
@@ -1288,8 +1288,8 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 100 ft v2
   item (72,6) a Brass Lantern (3000 turns)
 150 ft v2
-  item (5,8) a Potion of Clarity
-  item (29,11) a Human Skeleton
+  item (59,19) a Human Skeleton
+  item (46,26) a Potion of Clarity
 150 ft v3
   item (49,10) a Staff of Summoning (10 charges)
 200 ft v1
@@ -1505,8 +1505,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 50 ft v3
   item (26,6) a Herb of Sustenance
 100 ft v1
-  item (64,22) a Dagger of Cuivienen (+0,1d5) <+1> 0.5 lb = +1 song, sustain dexterity, sustain grace, light
-  item (66,24) a Pair of Boots of Softest Tread [+0,1d1] <+2> = +2 stealth
+  item (20,11) a Dagger of Cuivienen (+0,1d5) <+1> 0.5 lb = +1 song, sustain dexterity, sustain grace, light
   forge (17,22)
 100 ft v2
   item (72,15) a Cloak of Warmth [+1] = resist cold
@@ -1519,7 +1518,8 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 150 ft v3
   item (76,19) a Potion of Clarity
 200 ft v1
-  item (92,26) a Greatsword (Defender) (-2,3d5) [+2] 5.0 lb
+  item (43,7) a Greatsword (Defender) (-2,3d5) [+2] 5.0 lb
+  boss Gorgol, the Butcher (59,15): drops a Potion of Blindness
 200 ft v3
   item (83,14) a Staff of Majesty (6 charges)
   item (88,27) a Human Skeleton
@@ -1527,7 +1527,6 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (46,10) a Staff of Shadows (6 charges)
   item (72,11) a Helm of True Sight [-1,1d2] = protection from blindness, protection from hallucination, see invisible
   item (31,34) a Longsword of Doriath (+0,2d5) [+1] 3.5 lb = slays spiders/wolves
-  boss Gorgol, the Butcher (27,11): drops 3 Spears of Doriath (+0,1d9) 3.0 lb = slays spiders/wolves
 250 ft v2
   item (84,15) a Human Skeleton
 300 ft v1
@@ -1623,14 +1622,15 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 150 ft v2
   item (90,7) a Potion of Clarity
 150 ft v3
-  item (86,10) a Potion of Clarity
-  item (76,21) a Dagger of Cuivienen (+0,1d5) <+1> 0.5 lb = +1 song, sustain dexterity, sustain grace, light
+  item (16,9) a Dagger of Cuivienen (+0,1d5) <+1> 0.5 lb = +1 song, sustain dexterity, sustain grace, light
+  item (45,26) a Potion of Clarity
 200 ft v1
   item (45,27) a Dagger of Cuivienen (+1,1d5) <+1> 0.5 lb = +1 song, sustain dexterity, sustain grace, light
-200 ft v2
-  boss Gorgol, the Butcher (24,15): drops a Ring of Protection [+0,1d1]
+200 ft v3
+  item (6,29) a Ring of Protection [+0,1d1]
 250 ft v2
   item (57,15) a Dagger of Cuivienen (+0,1d6) <+3> 0.5 lb = +3 song, sustain dexterity, sustain grace, light
+  boss Gorgol, the Butcher (48,22): drops a Potion of Clarity
 250 ft v3
   item (66,19) a Human Skeleton
 300 ft v1
@@ -1735,6 +1735,8 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 150 ft v3
   item (90,7) a Potion of Clarity
   item (67,15) a Great Axe (-4,4d4) 9.5 lb
+200 ft v1
+  boss Gorgol, the Butcher (11,7): drops a Set of Gauntlets of the Ironfists (-1) [+0,1d1] <-1, +1> = +1 constitution; bad: -1 dexterity
 200 ft v3
   item (37,8) a Staff of Summoning (9 charges)
   item (37,9) a Flask of oil
@@ -1745,8 +1747,6 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (24,24) a Staff of Dismay (3 charges)
 250 ft v2
   item (13,6) a Staff of Shadows (6 charges)
-250 ft v3
-  boss Gorgol, the Butcher (72,27): drops a Kite Shield (-2) [+0,1d7]
 300 ft v1
   item (40,7) a Staff of Foes (7 charges)
   item (19,19) a Staff of Dismay (3 charges)
@@ -2060,7 +2060,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 100 ft v3
   item (71,8) a Dagger of Accompaniment (+0,1d5) [+1] 0.5 lb = Two Weapon Fighting
 150 ft v1
-  item (87,8) a Potion of Clarity
+  item (68,22) a Potion of Clarity
 150 ft v3
   item (73,17) a Staff of Shadows (5 charges)
 200 ft v1
@@ -2070,15 +2070,14 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 200 ft v3
   item (45,24) an Amulet of Regeneration
 250 ft v2
-  item (59,17) a Dagger of Cuivienen (+0,1d5) <+2> 0.5 lb = +2 song, sustain dexterity, sustain grace, light
-  item (70,24) a Staff of Shadows (5 charges)
+  item (76,14) a Staff of Shadows (5 charges)
+  item (55,23) a Dagger of Cuivienen (+0,1d5) <+2> 0.5 lb = +2 song, sustain dexterity, sustain grace, light
+  boss Gorgol, the Butcher (65,13): drops a Herb of Visions
 300 ft v1
   forge (78,15)
 300 ft v2
-  chest (10,29): a Dagger of Cuivienen (+0,1d5) <+2> 0.5 lb = +2 song, sustain dexterity, sustain grace, light
-  item (121,30) a Dagger of Cuivienen (+0,1d5) <+3> 0.5 lb = +3 song, sustain dexterity, sustain grace, light
-  boss Boldog, the Merciless (8,32): drops the Spear of Boldog (+0,1d12) 5.0 lb = protection from fear, slays wolves
-  boss Gorgol, the Butcher (9,32): drops a Herb of Terror
+  item (52,25) a Curved Sword (Vampiric) (-1,2d5) [+1] {cursed} 4.5 lb = vampiric; bad: hunger, cursed
+  forge (91,33)
 300 ft v3
   item (23,8) an Amulet of Preservation
   item (60,9) a Ring of Free Action
@@ -2178,11 +2177,11 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 200 ft v3
   boss Gorgol, the Butcher (71,8): drops a Staff of Light (4 charges)
 250 ft v2
+  item (49,9) a Human Skeleton
   item (33,13) a Great Axe (-4,4d4) 10.0 lb
-  item (66,15) a Shortbow of Lammoth (+0,1d7) 1.5 lb = resist poison; bad: danger, wrath
+  item (54,17) a Human Skeleton
   item (87,19) an Elf Skeleton
-  item (46,21) a Human Skeleton
-  item (31,26) a Human Skeleton
+  item (7,23) a Shortbow of Lammoth (+0,1d7) 1.5 lb = resist poison; bad: danger, wrath
 300 ft v1
   item (74,24) an Amulet of Preservation
   forge (25,9)
@@ -2263,7 +2262,8 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 100 ft v3
   item (16,26) a Dagger of Cuivienen (+0,1d5) <+3> 0.5 lb = +3 song, sustain dexterity, sustain grace, light
 150 ft v1
-  item (84,10) a Staff of Summoning (10 charges)
+  item (93,15) a Staff of Summoning (10 charges)
+  item (14,20) a Staff of Recharging (4 charges)
 150 ft v2
   item (35,27) a Potion of Clarity
 150 ft v3
@@ -2362,6 +2362,8 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (34,25) a Herb of Sustenance
 100 ft v3
   item (91,11) 5 Daggers of Cuivienen (+0,1d5) <+3> 0.5 lb = +3 song, sustain dexterity, sustain grace, light
+150 ft v1
+  item (57,18) a Potion of Grace
 150 ft v2
   item (89,29) a Potion of Clarity
 150 ft v3
@@ -2457,7 +2459,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (26,14) a Staff of Shadows (6 charges)
   item (88,27) a Staff of Shadows (4 charges)
 200 ft v1
-  item (10,14) a Human Skeleton
+  item (29,25) a Human Skeleton
 200 ft v3
   item (57,9) a Piece of Dark Bread
 250 ft v1
@@ -2659,7 +2661,9 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (25,6) a Staff of Summoning (9 charges)
   boss Gorgol, the Butcher (15,26): drops a Shortsword of Doriath (+0,1d7) [+1] 2.0 lb = slays spiders/wolves
 150 ft v3
-  item (87,18) a Staff of Shadows (7 charges)
+  item (46,7) a Staff of Sanctity (2 charges)
+  item (19,10) a Dagger of Accompaniment (+0,1d5) [+1] 0.5 lb = Two Weapon Fighting
+  item (79,20) a Staff of Shadows (7 charges)
 200 ft v1
   item (60,15) a Herb of Entrancement
 250 ft v2
@@ -2765,8 +2769,8 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (46,24) a War Hammer of the Firebeards (-2,4d1) 5.0 lb = regeneration, resist fire
   item (85,28) a Helm of Defiance [-1,1d2] <+1> = +1 will, protection from fear
 250 ft v2
-  item (91,6) a Longsword (Defender) (+0,2d5) [+2] 3.0 lb
-  item (70,15) a Herb of Sickness
+  item (68,19) a Longsword (Defender) (+0,2d5) [+2] 3.0 lb
+  item (55,22) a Herb of Sickness
 250 ft v3
   forge (40,17)
 300 ft v1
@@ -2884,17 +2888,17 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (73,19) a Human Skeleton
   item (50,24) a Staff of Summoning (9 charges)
 200 ft v2
-  item (81,11) a Human Skeleton
-  boss Gorgol, the Butcher (35,12): drops a Herb of Restoration
+  item (23,18) a Human Skeleton
 200 ft v3
   item (60,18) a Shortsword of Doriath (+0,1d7) [+1] 2.0 lb = slays spiders/wolves
 250 ft v1
   item (94,21) a Battle Axe of the Firebeards (-2,3d4) 6.0 lb = regeneration, resist fire
 250 ft v2
   item (51,7) a Human Skeleton
+  boss Gorgol, the Butcher (14,10): drops a Staff of Understanding (2 charges)
 250 ft v3
-  item (20,8) a Herb of Entrancement
-  item (61,17) a Shortsword (Defender) (+0,1d7) [+2] 2.0 lb
+  item (14,23) a Herb of Entrancement
+  item (118,30) a Shortsword (Defender) (+0,1d7) [+2] 2.0 lb
 300 ft v1
   item (25,5) 3 Daggers of Cuivienen (+0,1d5) <+3> 0.5 lb = +3 song, sustain dexterity, sustain grace, light
   item (78,12) a Staff of Dismay (2 charges)
@@ -2990,11 +2994,10 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (39,19) a Staff of Summoning (9 charges)
   item (62,26) an Elf Skeleton
 200 ft v1
-  item (15,12) a Hauberk (-2) [-4,2d5]
-200 ft v3
-  boss Gorgol, the Butcher (9,12): drops a Herb of Healing
+  item (32,4) a Hauberk (-2) [-4,2d5]
 250 ft v1
   item (15,23) a Greatsword of Black Iron (-2,3d7) [+1] 6.0 lb = slays elves/men; bad: wrath
+  boss Gorgol, the Butcher (60,36): drops a Herb of Terror
 300 ft v1
   forge (25,22)
   boss Balcmeg, the Relentless (24,21): drops a Potion of Poison
@@ -3011,8 +3014,6 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (120,32) an Elf Skeleton
   item (9,34) a Dagger of Cuivienen (+0,1d5) <+3> 0.5 lb = +3 song, sustain dexterity, sustain grace, light
   item (113,36) a Staff of Slumber (7 charges)
-350 ft v1
-  boss Boldog, the Merciless (18,14): drops the Spear of Boldog (+0,1d12) 5.0 lb = protection from fear, slays wolves; a Staff of Imprisonment (5 charges)
 350 ft v2
   item (124,34) an Amulet of Preservation
   item (12,37) a Staff of Foes (8 charges)
@@ -3087,7 +3088,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (18,22) a Staff of Majesty (6 charges)
   item (8,24) a Staff of Summoning (8 charges)
 200 ft v2
-  item (30,25) an Amulet of Haunted Dreams
+  item (32,18) an Amulet of Haunted Dreams
 200 ft v3
   item (30,23) a Pair of Greaves of Nogrod [-1,1d2] = sustain strength, sustain dexterity, sustain constitution, sustain grace
 250 ft v1
@@ -3302,7 +3303,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (44,18) a Staff of Shadows (6 charges)
   item (39,21) a Potion of Awkwardness
 250 ft v3
-  item (24,11) a Glaive (-1,2d9) [+1] 7.5 lb
+  item (109,8) a Glaive (-1,2d9) [+1] 7.5 lb
 300 ft v1
   forge (73,38)
 350 ft v1
@@ -3396,8 +3397,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (72,22) a Ring of Strength
   item (88,22) a Potion of Voice
 250 ft v1
-  item (107,31) a Potion of Awkwardness
-  boss Gorgol, the Butcher (20,12): drops a Ring of Strength
+  item (18,23) a Potion of Awkwardness
 250 ft v3
   item (9,21) a Great Axe (-4,4d4) 8.5 lb
 300 ft v1
@@ -3412,6 +3412,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   forge (19,36)
   boss Balcmeg, the Relentless (103,31): drops an Amulet of Regeneration
   boss Lug, the Grotesque (102,31): drops a Set of Gloves of Swordplay [+0,1d1] = Parry
+  boss Gorgol, the Butcher (24,13): drops a Battle Axe of the Firebeards (-3,3d4) 5.0 lb = regeneration, resist fire
 300 ft v2
   item (33,15) a Staff of Dismay (4 charges)
 300 ft v3
@@ -3501,7 +3502,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (77,9) a Staff of Dismay (3 charges)
   item (23,16) a Brass Lantern (3000 turns)
 150 ft v2
-  item (76,15) a Herb of Healing
+  item (15,27) a Herb of Healing
 150 ft v3
   item (82,8) a Potion of Clarity
   item (91,9) a Staff of Shadows (7 charges)
@@ -3694,11 +3695,9 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (71,19) a Greatsword (Defender) (-2,3d5) [+2] 5.5 lb
   item (77,28) a Brass Lantern of True Sight (3000 turns) = protection from blindness, protection from hallucination, see invisible
 250 ft v3
-  item (93,18) the Helm of the Oathbreaker [+0,1d3] {cursed} = betrayal, Vengeance; bad: cursed
-  item (89,21) a Herb of Sickness
-  item (80,22) a Longsword of Doriath (+0,2d5) [+1] 3.0 lb = slays spiders/wolves
-  item (89,23) a Ring of Free Action
-  item (37,29) a Greatsword of the Feanorians (-2,3d5) [+1] <+1> 4.5 lb = +1 dexterity, +1 grace; bad: danger
+  item (32,17) a Longsword of Doriath (+0,2d5) [+1] 3.0 lb = slays spiders/wolves
+  item (76,20) a Greatsword of the Feanorians (-2,3d5) [+1] <+1> 4.5 lb = +1 dexterity, +1 grace; bad: danger
+  boss Gorgol, the Butcher (8,5): drops a Ring of Strength
 300 ft v1
   item (38,22) a Staff of Shadows (7 charges)
   forge (41,13)
@@ -3710,7 +3709,6 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (17,19) a Staff of Shadows (5 charges)
   item (23,20) the Robe of Aredhel [+3] = sustain grace, free action
   item (123,31) a Quarterstaff of the Helcaraxe (+0,2d5) [+2] <+1> 5.5 lb = +1 constitution, resist cold
-  boss Gorgol, the Butcher (12,6): drops a Potion of True Sight
 350 ft v1
   item (22,9) a Staff of Slumber (4 charges)
   item (65,13) a Staff of Foes (7 charges)
@@ -3797,8 +3795,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 200 ft v2
   item (13,14) a Mattock (-5,5d2) <+2> 11.0 lb
 250 ft v2
-  item (61,15) a Staff of Shadows (6 charges)
-  item (32,21) a Herb of Visions
+  item (93,28) a Staff of Shadows (6 charges)
 250 ft v3
   item (34,16) a Great Axe (-4,4d4) 8.0 lb
   item (28,23) a Shortsword (Defender) (+0,1d7) [+2] 2.5 lb
@@ -3898,9 +3895,9 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (40,18) a Potion of True Sight
   item (30,22) a Dagger of Cuivienen (+0,1d5) <+3> 0.5 lb = +3 song, sustain dexterity, sustain grace, light
 150 ft v1
-  item (11,24) an Amulet of Constitution
+  item (71,18) an Amulet of Constitution
 150 ft v3
-  item (28,28) a Potion of Clarity
+  item (6,17) a Potion of Clarity
 200 ft v1
   forge (88,21)
 200 ft v2
@@ -3988,7 +3985,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 150 ft v1
   item (72,12) a Potion of Clarity
 150 ft v2
-  item (58,10) a Potion of Clarity
+  item (9,9) a Potion of Clarity
 150 ft v3
   item (73,12) a Potion of Clarity
   item (71,22) an Elf Skeleton
@@ -3996,7 +3993,6 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (34,15) 5 Daggers of Cuivienen (+0,1d5) <+3> 0.5 lb = +3 song, sustain dexterity, sustain grace, light
   boss Gorgol, the Butcher (35,22): drops a Staff of Slumber (5 charges)
 200 ft v2
-  item (63,6) a Staff of Shadows (7 charges)
   item (16,10) 5 Daggers of Accompaniment (+0,1d5) [+1] 0.5 lb = Two Weapon Fighting
   chest (12,13): a Glaive (-1,2d9) [+1] 6.0 lb; a Bastard Sword of Doriath (-2,3d3) [+1] 4.0 lb = slays spiders/wolves
   item (10,15) a Potion of Healing
@@ -4004,10 +4000,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (13,18) a Staff of Majesty (4 charges)
   boss Boldog, the Merciless (8,17): drops the Spear of Boldog (+0,1d12) 5.0 lb = protection from fear, slays wolves
 250 ft v2
-  item (35,13) a Staff of Shadows (7 charges)
-  item (11,17) a Human Skeleton
-  item (67,35) a Shortbow of Lammoth (+0,1d7) 2.0 lb = resist poison; bad: danger, wrath
-  forge (107,23)
+  item (74,10) a Human Skeleton
 250 ft v3
   item (50,15) a Staff of Understanding (3 charges)
   item (71,26) a Staff of Dismay (4 charges)
@@ -4100,9 +4093,9 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 50 ft v2
   item (79,19) a Potion of Clarity
 100 ft v1
-  item (39,12) a Dagger of Cuivienen (+0,1d5) <+3> 0.5 lb = +3 song, sustain dexterity, sustain grace, light
-  item (84,15) a Herb of Sustenance
-  item (19,25) 4 Daggers of Murder (+0,1d5) <+3> 0.5 lb = +3 stealth, Assassination
+  item (86,7) a Herb of Sustenance
+  item (53,16) a Dagger of Cuivienen (+0,1d5) <+3> 0.5 lb = +3 song, sustain dexterity, sustain grace, light
+  item (30,18) 4 Daggers of Murder (+0,1d5) <+3> 0.5 lb = +3 stealth, Assassination
   forge (56,11)
 100 ft v2
   item (61,12) 3 Daggers of Accompaniment (+0,1d5) [+2] 0.5 lb = Two Weapon Fighting
@@ -4113,6 +4106,8 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (12,10) a Potion of Clarity
   item (47,10) a Potion of Clarity
   item (55,18) a Potion of Clarity
+200 ft v1
+  item (4,8) a Staff of Shadows (4 charges)
 200 ft v3
   item (31,8) a Herb of Sickness
   item (33,15) a Mallorn Torch of True Sight (50 turns) = protection from blindness, protection from hallucination, see invisible
@@ -4234,7 +4229,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (96,13) a Staff of Shadows (7 charges)
   item (80,18) a Staff of Dismay (2 charges)
 250 ft v3
-  item (42,9) a Set of Gauntlets of Treachery (-1) [+0,1d1] <-1> {cursed} = Opportunist; bad: -1 strength, cursed
+  item (56,25) a Set of Gauntlets of Treachery (-1) [+0,1d1] <-1> {cursed} = Opportunist; bad: -1 strength, cursed
 300 ft v1
   item (104,9) an Amulet of Preservation
   item (7,37) a Staff of Freedom (7 charges)
@@ -4431,22 +4426,19 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (20,26) a Staff of Shadows (5 charges)
   item (20,27) a Staff of Shadows (6 charges)
 150 ft v2
-  item (39,11) an Amulet of Constitution
-  item (55,11) a Potion of Clarity
-  item (76,26) a Staff of Summoning (9 charges)
+  item (50,5) an Amulet of Constitution
+  item (31,10) a Staff of Summoning (9 charges)
+  item (81,12) a Potion of Clarity
 150 ft v3
   forge (32,8)
   boss Gorgol, the Butcher (63,10): drops a Hauberk (-1) [-4,2d5]
 200 ft v1
   item (51,9) a Herb of Visions
-200 ft v2
-  chest (25,18): a Ring of Dexterity <+1> = +1 dexterity; an Amulet of Constitution <+1> = +1 constitution; a Ring of Protection [+0,1d2]
-  item (29,18) a Greatsword of Thangorodrim (-2,3d6) [+1] <+1> 7.5 lb = +1 constitution, cumbersome
 200 ft v3
   item (11,6) a Staff of Shadows (7 charges)
   item (64,15) a Potion of Dexterity
 250 ft v1
-  item (66,24) a Set of Gauntlets of the Ironfists (-1) [+0,1d2] <-1, +1> = +1 constitution; bad: -1 dexterity
+  item (49,11) a Set of Gauntlets of the Ironfists (-1) [+0,1d2] <-1, +1> = +1 constitution; bad: -1 dexterity
 250 ft v2
   item (73,26) a Staff of Freedom (6 charges)
 300 ft v1
@@ -4536,9 +4528,9 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (83,11) a Potion of Quickness
   item (34,19) a Potion of Confusion
 150 ft v1
-  item (57,13) 28 Arrows of Gondolin = slays trolls/orcs
-  item (91,17) an Amulet of Constitution
-  item (53,20) a Staff of Shadows (5 charges)
+  item (59,8) a Staff of Shadows (5 charges)
+  item (87,17) 28 Arrows of Gondolin = slays trolls/orcs
+  item (55,23) an Amulet of Constitution
 150 ft v2
   item (46,8) a Potion of Confusion
   item (20,13) a War Hammer (-2,4d1) 5.0 lb
@@ -4649,12 +4641,10 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (21,28) a Ring of Free Action
 250 ft v1
   item (64,23) a Shadow Cloak [+3] <+2>
-250 ft v2
-  item (12,15) an Elf Skeleton
 250 ft v3
-  item (29,5) a Brass Lantern of Brightness (3000 turns) = light
-  item (19,10) an Elf Skeleton
-  boss Gorgol, the Butcher (76,7): drops a Potion of Blindness
+  item (58,6) a Battle Axe of Thangorodrim (-3,3d6) <+1> 5.0 lb = +1 constitution, cumbersome
+  item (51,7) a Brass Lantern of Brightness (3000 turns) = light
+  item (91,37) a Ring of Frost
 300 ft v1
   forge (24,25)
 300 ft v2
@@ -4676,6 +4666,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (96,27) an Amulet of Preservation
   item (18,30) an Amulet of Preservation
   item (13,37) a Staff of Foes (4 charges)
+  boss Gorgol, the Butcher (98,39): drops a Horn of Terror
 400 ft v1
   item (36,25) a Staff of Slumber (7 charges)
   item (82,33) a Staff of Slumber (6 charges)
@@ -4767,7 +4758,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (87,29) a Shortbow of Lammoth (+0,1d7) 2.0 lb = resist poison; bad: danger, wrath
   item (62,35) a Human Skeleton
 250 ft v2
-  item (40,11) a Brass Lantern of Brightness (3000 turns) = light
+  item (93,14) a Brass Lantern of Brightness (3000 turns) = light
 300 ft v1
   forge (53,23)
   boss Gorgol, the Butcher (49,38): drops a Herb of Healing
@@ -4859,6 +4850,8 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (87,28) a Potion of Elemental Resistance
 250 ft v1
   item (81,21) a Great Spear of the Vanyar (+2,1d14) [+1] <+1> 6.0 lb = +1 grace, light
+250 ft v2
+  boss Boldog, the Merciless (13,12): drops the Spear of Boldog (+0,1d12) 5.0 lb = protection from fear, slays wolves
 250 ft v3
   item (31,15) the Robe of Andreth [+2] <+2> = +2 song, sustain grace
   item (9,17) a Glaive (-1,2d10) [+1] 7.0 lb
@@ -4879,7 +4872,6 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   forge (108,17)
 350 ft v2
   item (23,11) a Battle Axe of Doriath (-2,3d5) 5.0 lb = slays spiders/wolves
-  boss Boldog, the Merciless (70,5): drops 7 Arrows; the Spear of Boldog (+0,1d12) 5.0 lb = protection from fear, slays wolves
 350 ft v3
   item (66,17) a Staff of Foes (5 charges)
   item (86,20) a Staff of Dismay (3 charges)
@@ -4948,7 +4940,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 100 ft v1
   forge (49,25)
 100 ft v2
-  item (33,26) a Potion of Constitution
+  item (85,22) a Potion of Constitution
 100 ft v3
   item (12,16) a Herb of Restoration
   item (54,17) a Potion of Clarity
@@ -5063,6 +5055,8 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (50,14) a Potion of Confusion
   item (88,26) a Potion of Clarity
   item (91,26) a Potion of Voice
+200 ft v1
+  item (12,11) a Potion of Healing
 200 ft v2
   item (92,23) a Greatsword of Black Iron (-2,3d6) [+1] 7.5 lb = slays elves/men; bad: wrath
 200 ft v3
@@ -5073,9 +5067,9 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 250 ft v2
   item (87,16) a Human Skeleton
 250 ft v3
-  chest (99,5): an Amulet of Constitution
-  item (76,14) a Human Skeleton
-  item (35,25) a Great Spear of Gondolin (+1,1d13) [+1] 6.0 lb = slays trolls/orcs
+  item (78,10) a Great Spear of Gondolin (+1,1d13) [+1] 6.0 lb = slays trolls/orcs
+  item (114,12) a Human Skeleton
+  chest (106,28): an Amulet of Constitution
 300 ft v1
   item (24,15) a Ring of Free Action
   item (51,17) a Helm of Terror [-1,1d2] = bad: cowardice
@@ -5300,7 +5294,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (66,19) a Ring of Frost
   item (46,21) a Human Skeleton
 250 ft v2
-  item (61,28) a Great Helm of Defiance [-2,1d3] <+1> = +1 will, protection from fear
+  item (34,24) a Great Helm of Defiance [-2,1d3] <+1> = +1 will, protection from fear
 250 ft v3
   item (7,10) a Herb of Visions
 300 ft v1
@@ -5396,20 +5390,19 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 150 ft v2
   item (72,24) a Potion of Clarity
 150 ft v3
-  item (52,8) a Staff of Sanctity (2 charges)
-  item (17,18) a Potion of Clarity
+  item (17,7) a Kite Shield (-2) [+0,1d6]
+  item (15,12) a Potion of Clarity
 200 ft v2
   item (28,19) a Staff of Foes (7 charges)
 200 ft v3
   item (44,5) a Strip of Dried Meat
   item (14,20) an Amulet of Regeneration
 250 ft v1
-  item (6,6) a Staff of Slumber (7 charges)
-  item (32,24) a Brass Lantern of Brightness (1209 turns) = light
-250 ft v2
-  item (38,6) a Longsword (Defender) (+0,2d5) [+2] 3.5 lb
-  item (81,11) a Quarterstaff of the Helcaraxe (+0,2d5) [+2] <+1> 5.5 lb = +1 constitution, resist cold
-  item (89,13) a Dagger of Cuivienen (+0,1d5) <+1> 0.5 lb = +1 song, sustain dexterity, sustain grace, light
+  item (78,7) a Brass Lantern of Brightness (1209 turns) = light
+  item (117,11) a Staff of Slumber (7 charges)
+  item (97,35) a Longsword of Final Rest (+0,2d5) [+1] 3.5 lb = free action, slays undead
+  item (113,36) a Dagger of Cuivienen (+0,1d5) <+2> 0.5 lb = +2 song, sustain dexterity, sustain grace, light
+  item (34,39) a Great Axe (-4,4d4) 9.0 lb
 300 ft v1
   item (56,23) a Staff of Foes (6 charges)
   forge (48,14)
@@ -5448,6 +5441,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (121,37) a Staff of Foes (6 charges)
   boss Uldor, the Accursed (18,11): drops a Flask of oil
 450 ft v2
+  item (70,22) a Quarterstaff of the Helcaraxe (+0,2d5) [+2] <+1> 4.5 lb = +1 constitution, resist cold
   item (105,33) a Battle Axe of Doriath (-3,3d4) 4.0 lb = slays spiders/wolves
   forge (26,28)
   mon Silent watcher (59,35)
@@ -5515,6 +5509,8 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (37,14) a Quarterstaff of Mithrim (+1,2d5) [+2] 5.0 lb = regeneration
   item (76,21) a Human Skeleton
   boss Gorgol, the Butcher (38,9): drops a Potion of Antidote
+200 ft v3
+  item (33,28) a Ring of Dexterity
 250 ft v2
   item (54,6) a Staff of Freedom (7 charges)
 300 ft v1
@@ -5620,11 +5616,11 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 200 ft v3
   boss Gorgol, the Butcher (35,17): drops a Battle Axe (-2,3d4) 6.0 lb
 250 ft v1
-  item (84,14) a Staff of Shadows (6 charges)
-  item (34,18) a Potion of Elemental Resistance
+  item (19,13) a Staff of Shadows (6 charges)
+  item (22,20) a Potion of Elemental Resistance
 250 ft v3
-  item (32,10) a Staff of Freedom (6 charges)
-  item (51,18) a Human Skeleton
+  item (42,20) a Staff of Freedom (6 charges)
+  item (47,22) a Human Skeleton
 300 ft v1
   forge (105,24)
 300 ft v2
@@ -5700,8 +5696,10 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 100 ft v3
   item (70,8) a Staff of Sanctity (4 charges)
 150 ft v1
-  item (65,11) a Staff of Imprisonment (6 charges)
-  item (29,17) a Dagger of Accompaniment (+0,1d5) [+1] 0.5 lb = Two Weapon Fighting
+  item (53,15) a Potion of Clarity
+  item (36,22) a Dagger of Accompaniment (+0,1d5) [+1] 0.5 lb = Two Weapon Fighting
+  item (51,27) 5 Spears of Gondolin (+0,1d9) 3.0 lb = slays trolls/orcs
+  item (58,28) a Staff of Imprisonment (6 charges)
 150 ft v2
   item (76,7) a Ring of Venom's End
   item (9,15) 4 Daggers of Accompaniment (+0,1d5) [+2] 0.5 lb = Two Weapon Fighting
@@ -5721,7 +5719,6 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 300 ft v2
   item (21,9) a Staff of Foes (5 charges)
 300 ft v3
-  item (101,39) a Spear of Gondolin (+0,1d9) 3.0 lb = slays trolls/orcs
   boss Gorgol, the Butcher (87,14): drops a Mail Corslet (-1) [-2,2d4]
 350 ft v1
   boss Balcmeg, the Relentless (51,10): drops a Herb of Rage
@@ -5801,11 +5798,15 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 150 ft v3
   item (21,12) a Potion of Clarity
 200 ft v1
-  item (26,15) an Elf Skeleton
-  item (20,22) a Quarterstaff of the Helcaraxe (+0,2d5) [+2] <+1> 5.0 lb = +1 constitution, resist cold
-  boss Gorgol, the Butcher (14,22): drops a Potion of Clarity
+  item (55,9) a Quarterstaff of the Helcaraxe (+0,2d5) [+2] <+1> 5.0 lb = +1 constitution, resist cold
+  item (25,21) an Elf Skeleton
+200 ft v3
+  item (18,21) a Staff of Shadows (7 charges)
 250 ft v1
   item (64,23) a Shortsword (Defender) (+0,1d7) [+2] 2.0 lb
+  boss Gorgol, the Butcher (32,6): drops a Horn of Terror
+250 ft v2
+  item (44,15) a Human Skeleton
 300 ft v1
   forge (101,32)
 300 ft v2
@@ -5899,7 +5900,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 200 ft v1
   item (36,22) a Human Skeleton
 200 ft v2
-  item (28,23) a Staff of Shadows (5 charges)
+  item (22,21) a Staff of Shadows (5 charges)
 250 ft v1
   item (85,22) an Elf Skeleton
 250 ft v2
@@ -5997,8 +5998,8 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 150 ft v1
   item (19,13) a Staff of Shadows (5 charges)
 150 ft v3
-  item (59,11) a Quarterstaff of the Helcaraxe (+0,2d5) [+2] <+1> 4.0 lb = +1 constitution, resist cold
-  item (36,22) a Potion of Clarity
+  item (47,16) a Quarterstaff of the Helcaraxe (+0,2d5) [+2] <+1> 4.0 lb = +1 constitution, resist cold
+  item (9,20) a Potion of Clarity
 200 ft v1
   item (66,5) a Staff of Shadows (5 charges)
   item (69,8) a Staff of Shadows (7 charges)
@@ -6137,13 +6138,13 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (21,23) a Staff of Shadows (7 charges)
   item (81,26) a Herb of Entrancement
 150 ft v2
-  item (15,11) a Human Skeleton
-  item (38,25) a Potion of Clarity
-  item (84,26) a Potion of Clarity
+  item (29,9) a Potion of Clarity
+  item (41,15) a Human Skeleton
+  item (61,23) a Potion of Clarity
 150 ft v3
-  item (36,5) a Potion of Clarity
-  item (80,16) a Staff of Summoning (8 charges)
-  item (67,20) a Potion of Clarity
+  item (40,5) a Potion of Clarity
+  item (62,17) a Potion of Clarity
+  item (27,20) a Staff of Summoning (8 charges)
 200 ft v1
   item (33,25) a Potion of Dexterity
   boss Gorgol, the Butcher (18,17): drops a Pair of Greaves [+0,1d2]
@@ -6561,23 +6562,21 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (14,7) a Potion of Clarity
   item (17,8) a Human Skeleton
 150 ft v2
-  item (38,10) a Staff of Dismay (4 charges)
-  item (89,11) a Potion of Constitution
-  item (11,13) a Potion of Clarity
-  item (8,26) a Round Shield of Nogrod [+0,1d3] = sustain strength, sustain dexterity, sustain constitution, sustain grace
-  item (9,28) a Potion of Clarity
-  boss Gorgol, the Butcher (87,13): drops a Mallorn Torch (40 turns)
+  item (41,5) a Potion of Clarity
+  item (29,21) a Potion of Clarity
+  item (49,22) a Potion of Constitution
+  boss Gorgol, the Butcher (19,14): drops a Mallorn Torch of True Sight (50 turns) = protection from blindness, protection from hallucination, see invisible
 150 ft v3
   item (75,22) a Staff of Summoning (9 charges)
 200 ft v2
   item (82,11) a Set of Gauntlets of Lorellin (-1) [+0,1d1] = medicine bonus
   item (8,14) a Staff of Shadows (6 charges)
 200 ft v3
-  item (28,22) a Human Skeleton
-  item (41,23) a Fragment of Lembas
+  item (63,8) a Human Skeleton
+  item (11,27) a Fragment of Lembas
 250 ft v1
-  item (88,8) a Great Helm of Brilliance [-2,1d4] = light
-  item (102,20) a Pair of Greaves of Nogrod [-1,1d2] = sustain strength, sustain dexterity, sustain constitution, sustain grace
+  item (49,19) a Great Helm of Brilliance [-2,1d4] = light
+  item (92,28) a Pair of Greaves of Nogrod [-1,1d2] = sustain strength, sustain dexterity, sustain constitution, sustain grace
 250 ft v3
   item (87,12) a Shortbow of the Marchwardens (+0,1d7) 1.5 lb = protection from fear, see invisible
 300 ft v1
@@ -6685,8 +6684,6 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   boss Gorgol, the Butcher (92,26): drops a Potion of Quickness
 200 ft v3
   item (50,9) a Set of Gauntlets of Swordplay (-1) [+0,1d1] = Parry
-250 ft v2
-  item (71,6) a Staff of Foes (8 charges)
 250 ft v3
   item (9,13) a Greatsword (Defender) (-2,3d5) [+2] 5.5 lb
   item (39,18) a Set of Gauntlets of Treachery (-1) [+0,1d1] <-1> {cursed} = Opportunist; bad: -1 strength, cursed
@@ -6771,8 +6768,6 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   forge (10,25)
 100 ft v2
   item (93,26) a Staff of Sanctity (3 charges)
-100 ft v3
-  forge (53,18)
 150 ft v1
   item (5,8) a Potion of Clarity
 200 ft v1
@@ -6874,16 +6869,15 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (46,25) a Human Skeleton
 200 ft v1
   item (79,18) 44 Arrows of Doriath = slays spiders/wolves
-200 ft v2
-  boss Gorgol, the Butcher (73,6): drops Leather Armour [-1,1d5]
 200 ft v3
   item (54,10) a Set of Gauntlets of the Ironfists (-1) [+0,1d1] <-1, +1> = +1 constitution; bad: -1 dexterity
 250 ft v1
-  item (93,15) a Human Skeleton
+  item (40,15) a Human Skeleton
 250 ft v2
   item (93,16) a Potion of Voice
 250 ft v3
   item (27,24) a Potion of Grace
+  boss Gorgol, the Butcher (33,14): drops a Pair of Boots [+0,1d2]
 300 ft v1
   item (86,13) a Dagger of Cuivienen (+0,1d5) <+2> 0.5 lb = +2 song, sustain dexterity, sustain grace, light
   forge (65,12)
@@ -6972,8 +6966,8 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (45,17) a Potion of Clarity
   item (45,25) a Kite Shield (-2) [+0,1d6]
 200 ft v3
-  item (10,13) a Human Skeleton
-  item (91,21) a Ring of Frost
+  item (95,23) a Human Skeleton
+  item (83,28) a Ring of Frost
 250 ft v2
   boss Gorgol, the Butcher (62,28): drops a Potion of Quickness
 250 ft v3
@@ -7066,8 +7060,8 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (67,6) a Human Skeleton
   item (49,14) a Potion of Clarity
 150 ft v3
-  item (61,9) a Human Skeleton
-  item (92,15) a Staff of Shadows (5 charges)
+  item (44,7) a Staff of Shadows (5 charges)
+  item (91,14) a Human Skeleton
 200 ft v2
   item (71,11) a Piece of Dark Bread
 200 ft v3
@@ -7164,9 +7158,9 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 150 ft v3
   item (66,14) a Potion of Strength
 200 ft v2
-  boss Gorgol, the Butcher (11,14): drops 22 Pieces of Mithril
+  item (14,14) a Ring of Protection [+0,1d1]
 200 ft v3
-  item (7,20) a Cloak of Winter's Chill [+1] = bad: vulnerable to cold
+  item (11,8) a Cloak of Winter's Chill [+1] = bad: vulnerable to cold
 250 ft v3
   item (41,11) an Elf Skeleton
   item (60,12) a Human Skeleton
@@ -7340,8 +7334,6 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (39,6) a Pair of Greaves [-1,1d2]
 100 ft v1
   forge (12,14)
-100 ft v2
-  item (67,25) a Staff of Shadows (8 charges)
 150 ft v2
   item (51,10) a Potion of Clarity
   item (13,19) a Human Skeleton
@@ -7457,9 +7449,6 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (42,11) a Mail Corslet of the Iron Hills (-1) [-3,2d4] = protection from fear, stand fast
   item (70,23) an Amulet of Constitution
   item (88,29) a Set of Gloves of Lorellin = medicine bonus
-250 ft v3
-  item (33,5) a Pair of Greaves of Nogrod [-1,1d2] = sustain strength, sustain dexterity, sustain constitution, sustain grace
-  item (36,34) a Staff of Foes (6 charges)
 300 ft v1
   item (29,19) a Staff of Slumber (7 charges)
   forge (17,21)
@@ -7559,8 +7548,6 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (25,15) a Human Skeleton
 250 ft v1
   item (26,21) an Elf Skeleton
-250 ft v2
-  item (70,14) a Human Skeleton
 250 ft v3
   item (37,15) a Staff of Shadows (6 charges)
 300 ft v1
@@ -7785,14 +7772,15 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 150 ft v3
   item (59,23) a Potion of Clarity
 200 ft v1
-  item (55,5) a Pair of Greaves of Nogrod [-1,1d2] = sustain strength, sustain dexterity, sustain constitution, sustain grace
+  item (57,5) a Pair of Greaves of Nogrod [-1,1d2] = sustain strength, sustain dexterity, sustain constitution, sustain grace
+  item (59,26) a Human Skeleton
 200 ft v3
   boss Gorgol, the Butcher (79,5): drops a Glaive of Hador's House (-1,2d10) [+1] 7.0 lb = Follow-Through
 250 ft v1
-  item (46,36) an Amulet of Preservation
+  item (30,20) an Amulet of Preservation
 250 ft v3
-  item (36,19) a Ring of Warmth
-  item (8,26) a Quarterstaff of the Helcaraxe (+0,2d5) [+2] <+1> 4.5 lb = +1 constitution, resist cold
+  item (125,15) a Quarterstaff of the Helcaraxe (+0,2d5) [+2] <+1> 4.5 lb = +1 constitution, resist cold
+  item (31,34) a Ring of Warmth
   item (97,37) a Battle Axe of the Firebeards (-2,3d4) 4.0 lb = regeneration, resist fire
 300 ft v1
   item (106,21) a Horn of Thunder
@@ -7900,6 +7888,8 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 200 ft v1
   item (80,18) a Battle Axe of Thangorodrim (-3,3d5) <+1> 4.0 lb = +1 constitution, cumbersome
   boss Gorgol, the Butcher (28,18): drops a Curved Sword (+0,2d5) [+1] 3.5 lb
+200 ft v2
+  item (27,6) a Set of Gauntlets of the Ironfists (-1) [+0,1d1] <-1, +1> = +1 constitution; bad: -1 dexterity
 250 ft v2
   item (12,12) a Longsword of Gondolin (+0,2d5) [+1] 3.5 lb = slays trolls/orcs
   item (68,16) a Staff of Shadows (6 charges)
@@ -8037,7 +8027,8 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 250 ft v2
   boss Gorgol, the Butcher (31,10): drops a Potion of Quickness
 250 ft v3
-  item (38,15) 4 Daggers of Cuivienen (+0,1d5) <+3> 0.5 lb = +3 song, sustain dexterity, sustain grace, light
+  item (52,20) a Great Axe (-4,4d4) 10.0 lb
+  item (56,28) 4 Daggers of Cuivienen (+0,1d5) <+3> 0.5 lb = +3 song, sustain dexterity, sustain grace, light
 300 ft v1
   item (69,30) a Kite Shield of Nogrod (-1) [+0,1d6] = sustain strength, sustain dexterity, sustain constitution, sustain grace
   forge (80,24)
@@ -8116,9 +8107,9 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (43,8) a Mail Corslet (-1) [-3,2d4]
   item (45,12) a Great Helm [-2,1d3]
 150 ft v1
-  item (78,4) a Potion of Clarity
-  item (44,8) a Potion of Clarity
-  item (24,17) a Human Skeleton
+  item (26,12) a Potion of Clarity
+  item (68,12) a Human Skeleton
+  item (22,17) a Potion of Clarity
 150 ft v2
   item (66,14) a Potion of Clarity
   item (10,15) a Potion of Clarity
@@ -8130,6 +8121,8 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (53,23) a Human Skeleton
 200 ft v3
   boss Gorgol, the Butcher (25,22): drops a Dagger (+0,1d6) 0.5 lb
+250 ft v1
+  item (15,28) a Pair of Greaves of Treacherous Paths [-1,1d2] = bad: danger
 250 ft v3
   item (13,20) a Human Skeleton
 300 ft v1
@@ -8206,7 +8199,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (16,22) 5 Daggers of Murder (+0,1d5) <+2> 0.5 lb = +2 stealth, Assassination
   forge (68,18)
 100 ft v2
-  item (80,24) a Dagger of Cuivienen (+0,1d5) <+2> 0.5 lb = +2 song, sustain dexterity, sustain grace, light
+  item (18,11) a Dagger of Cuivienen (+0,1d5) <+2> 0.5 lb = +2 song, sustain dexterity, sustain grace, light
 100 ft v3
   item (7,6) a Brass Lantern (3000 turns)
   item (88,9) a War Hammer (-2,4d1) 5.5 lb
@@ -8220,7 +8213,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 250 ft v1
   item (72,7) a Mallorn Torch of True Sight (47 turns) = protection from blindness, protection from hallucination, see invisible
 250 ft v3
-  item (54,13) a Quarterstaff of Mithrim (+2,2d5) [+2] 4.5 lb = regeneration
+  item (74,8) a Quarterstaff of Mithrim (+2,2d5) [+2] 4.5 lb = regeneration
 300 ft v1
   forge (87,20)
 300 ft v2
@@ -8303,7 +8296,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (39,27) a Quarterstaff of the Helcaraxe (+0,2d5) [+2] <+1> 5.0 lb = +1 constitution, resist cold
   boss Gorgol, the Butcher (28,13): drops a Flask of oil
 250 ft v1
-  item (13,22) a Human Skeleton
+  item (57,14) a Human Skeleton
 250 ft v2
   item (20,10) a Staff of Shadows (5 charges)
   item (61,11) an Amulet of Grace
@@ -8426,12 +8419,12 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (91,5) a Potion of Constitution
   item (52,17) a Staff of Dismay (4 charges)
 200 ft v3
-  item (42,13) a Round Shield of Nogrod [+0,1d3] = sustain strength, sustain dexterity, sustain constitution, sustain grace
-  item (65,18) a Dagger of Murder (+0,1d5) <+1> 0.5 lb = +1 stealth, Assassination
+  item (62,18) a Dagger of Murder (+0,1d5) <+1> 0.5 lb = +1 stealth, Assassination
+  item (7,29) a Round Shield of Nogrod [+0,1d3] = sustain strength, sustain dexterity, sustain constitution, sustain grace
 250 ft v1
   item (78,26) a Potion of Awkwardness
 250 ft v3
-  item (59,24) a Human Skeleton
+  item (97,23) a Human Skeleton
 300 ft v1
   forge (84,11)
   forge (43,12)
@@ -8536,12 +8529,13 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 200 ft v1
   item (63,18) a War Hammer of the Firebeards (-2,4d1) 5.0 lb = regeneration, resist fire
 200 ft v2
-  item (48,16) a Great Helm of True Sight [-2,1d3] = protection from blindness, protection from hallucination, see invisible
-  item (78,19) 4 Daggers of Murder (+0,1d5) <+3> 0.5 lb = +3 stealth, Assassination
+  item (9,17) 4 Daggers of Murder (+0,1d5) <+3> 0.5 lb = +3 stealth, Assassination
+  item (44,23) a Herb of Entrancement
+  item (26,24) a Great Helm of True Sight [-2,1d3] = protection from blindness, protection from hallucination, see invisible
 200 ft v3
   item (24,11) an Amulet of Grace
 250 ft v3
-  item (42,8) a Ring of Warmth
+  item (114,25) a Ring of Warmth
   boss Gorgol, the Butcher (41,18): drops a Helm [+0,1d2]
 300 ft v1
   item (37,7) an Amulet of Grace <+1> = +1 grace
@@ -8656,13 +8650,13 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (88,10) a Pair of Greaves of Protection [-1,1d3]
 200 ft v2
   item (87,7) a Potion of Miruvor
+200 ft v3
+  item (37,29) a Staff of Slumber (6 charges)
 250 ft v1
   item (46,16) a Staff of Shadows (6 charges)
   item (30,17) a Longsword (Defender) (+0,2d5) [+2] 3.5 lb
   forge (77,9)
   boss Gorgol, the Butcher (70,12): drops a Staff of Majesty (5 charges)
-250 ft v2
-  forge (29,26)
 300 ft v1
   item (60,6) a Staff of Dismay (4 charges)
   item (9,23) a Potion of Miruvor
@@ -8751,24 +8745,22 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 200 ft v2
   item (93,8) a Staff of Shadows (4 charges)
 200 ft v3
-  item (12,22) a Staff of Shadows (8 charges)
-  item (91,24) a Staff of Shadows (7 charges)
+  item (38,8) a Staff of Shadows (7 charges)
+  item (85,15) a Staff of Shadows (8 charges)
 250 ft v2
-  item (90,21) a Great Helm of Terror [-2,1d3] = bad: cowardice
-  item (9,30) 3 Daggers of Cuivienen (+0,1d5) <+2> 0.5 lb = +2 song, sustain dexterity, sustain grace, light
-  item (28,31) a Staff of Shadows (4 charges)
-  item (72,36) a Great Spear of Doriath (+1,1d13) [+1] 7.0 lb = slays spiders/wolves
-  chest (56,38): 2 Amulets of Grace
-  boss Gorgol, the Butcher (93,25): drops a Set of Gauntlets [+0,1d1]
+  item (71,6) 3 Daggers of Cuivienen (+0,1d5) <+2> 0.5 lb = +2 song, sustain dexterity, sustain grace, light
+  item (117,24) a Great Helm of Terror [-2,1d3] = bad: cowardice
+  chest (114,32): 2 Amulets of Grace
 250 ft v3
-  item (28,4) a Glaive (-1,2d9) [+1] 7.0 lb
-  item (26,13) a Staff of Freedom (6 charges)
-  item (28,14) 3 Daggers (Balanced) (+1,1d5) 0.5 lb = accurate
+  item (51,11) a Glaive (-1,2d9) [+1] 7.0 lb
+  item (82,15) a Staff of Freedom (6 charges)
+  item (88,22) 3 Daggers (Balanced) (+1,1d5) 0.5 lb = accurate
 300 ft v1
   item (115,4) an Amulet of Preservation
   item (111,17) a Quarterstaff of the Helcaraxe (+0,2d5) [+2] <+1> 5.0 lb = +1 constitution, resist cold
   item (35,20) a Pair of Greaves of the Iron Hills [-1,1d2] = protection from fear, stand fast
   forge (90,12)
+  boss Gorgol, the Butcher (11,11): drops a Staff of Sanctity (3 charges)
 350 ft v1
   item (57,19) 23 Arrows (Poisoned) = brand: poison
   item (11,24) a Shortsword of Doriath (+0,1d7) [+1] 3.0 lb = slays spiders/wolves
@@ -8869,10 +8861,9 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (32,27) a Staff of Majesty (4 charges)
   boss Gorgol, the Butcher (18,13): drops a Longsword of Gondolin (+1,2d5) [+1] 2.0 lb = slays trolls/orcs
 250 ft v3
-  item (68,10) an Amulet of Constitution
-  item (33,14) a Dagger of Cuivienen (+0,1d5) <+2> 0.5 lb = +2 song, sustain dexterity, sustain grace, light
-  item (126,30) a Human Skeleton
-  chest (6,35): a Staff of Warding (3 charges); a Staff of Understanding (3 charges)
+  chest (102,34): a Staff of Warding (3 charges); a Staff of Understanding (3 charges)
+  item (82,37) a Dagger of Cuivienen (+0,1d5) <+2> 0.5 lb = +2 song, sustain dexterity, sustain grace, light
+  forge (95,8)
 300 ft v1
   item (62,22) a Staff of Freedom (7 charges)
   forge (69,12)
@@ -8911,10 +8902,11 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 450 ft v2
   item (14,27) an Amulet of Regeneration
 450 ft v3
-  item (47,5) a Mallorn Torch of True Sight (34 turns) = protection from blindness, protection from hallucination, see invisible
-  item (66,9) a Staff of Dismay (2 charges)
-  item (104,9) a Shortbow of Radiance (+0,1d7) 1.5 lb = radiance
-  item (57,24) a Potion of Voice
+  item (122,8) a Curved Sword of Udun (+0,2d5) [+1] 3.5 lb = cumbersome, brand: fire
+  item (90,19) a Potion of Voice
+  item (58,23) a Staff of Dismay (2 charges)
+  item (49,28) a Mallorn Torch of True Sight (34 turns) = protection from blindness, protection from hallucination, see invisible
+  chest (105,35): a Kite Shield of Wrath (-2) [+0,1d6] = bad: wrath
 500 ft v1
   forge (116,23)
   boss Othrod, the Orc Lord (21,6): drops a Potion of Strength
@@ -8979,9 +8971,9 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (28,7) a Large wooden chest (multiple traps)
   item (86,12) a Potion of Healing
 150 ft v3
-  item (26,17) a Staff of Shadows (6 charges)
-  item (9,26) an Elf Skeleton
-  item (85,26) a Potion of Clarity
+  item (25,5) an Elf Skeleton
+  item (36,6) a Potion of Clarity
+  item (25,18) a Staff of Shadows (6 charges)
 200 ft v1
   item (39,18) a Human Skeleton
 200 ft v3
@@ -9079,18 +9071,14 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 100 ft v1
   forge (26,9)
 150 ft v1
-  item (22,12) a Potion of Constitution
-  item (79,19) a Shortsword (Defender) (+0,1d7) [+2] 2.0 lb
-  item (28,24) a Kite Shield (-2) [+0,1d6]
+  item (34,19) a Potion of Constitution
 150 ft v2
   item (87,10) a Staff of Shadows (4 charges)
 150 ft v3
   item (52,13) 5 Daggers of Accompaniment (+0,1d5) [+2] 0.5 lb = Two Weapon Fighting
   boss Gorgol, the Butcher (31,25): drops an Amulet of Regeneration
 200 ft v1
-  item (58,22) a Staff of Understanding (2 charges)
-200 ft v2
-  item (24,14) an Elf Skeleton
+  item (83,7) a Staff of Understanding (2 charges)
 200 ft v3
   item (64,16) a Herb of Healing
 250 ft v3
@@ -9287,8 +9275,8 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 150 ft v3
   item (59,9) a Staff of Shadows (7 charges)
 200 ft v1
-  item (25,8) an Amulet of Regeneration
-  item (63,16) a Staff of Shadows (8 charges)
+  item (49,6) a Staff of Shadows (8 charges)
+  item (38,26) an Amulet of Regeneration
 200 ft v2
   item (67,16) Leather Armour of Protection [-1,1d5]
 200 ft v3
@@ -9389,13 +9377,12 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 150 ft v2
   item (8,23) a Potion of Clarity
   item (23,29) a Human Skeleton
-150 ft v3
-  item (90,8) a Potion of Clarity
-  item (23,23) a Quarterstaff of the Helcaraxe (+0,2d5) [+2] <+1> 4.5 lb = +1 constitution, resist cold
 250 ft v1
   item (54,5) a Longsword of Doriath (+0,2d5) [+1] 2.5 lb = slays spiders/wolves
   item (31,17) a Great Helm of Brilliance [-2,1d3] = light
   boss Gorgol, the Butcher (13,11): drops a Shortbow (+1,1d7) 2.0 lb
+250 ft v2
+  item (42,17) a Quarterstaff of the Helcaraxe (+0,2d5) [+2] <+1> 6.0 lb = +1 constitution, resist cold
 300 ft v1
   item (29,20) a Great Helm of Clarity [-2,1d3] = protection from confusion, protection from stunning, protection from hallucination
   item (18,33) a Longsword of Doriath (+0,2d6) [+1] 3.5 lb = slays spiders/wolves
@@ -9497,15 +9484,15 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (74,21) a Potion of Clarity
 150 ft v2
   item (60,14) a Kite Shield (-2) [+0,1d6]
-200 ft v1
-  item (24,26) a Human Skeleton
+250 ft v1
+  item (86,23) an Amulet of Constitution
+  boss Gorgol, the Butcher (30,27): drops an Amulet of Regeneration
 250 ft v2
   item (61,22) an Elf Skeleton
 300 ft v1
   item (86,13) a Staff of Foes (5 charges)
   item (84,28) a Staff of Dismay (3 charges)
   forge (100,7)
-  boss Gorgol, the Butcher (51,14): drops a Potion of Disconnection
 300 ft v3
   item (74,24) a Staff of Foes (7 charges)
 350 ft v1
@@ -9591,8 +9578,6 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 150 ft v1
   item (57,5) a Shortbow of Radiance (+0,1d7) 2.0 lb = radiance
   item (6,22) a Staff of Summoning (7 charges)
-150 ft v3
-  item (37,8) a Staff of Foes (5 charges)
 200 ft v2
   item (92,22) a Staff of Slumber (8 charges)
 200 ft v3
@@ -9883,18 +9868,18 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 100 ft v3
   item (46,10) a Staff of Summoning (10 charges)
   item (64,15) a Shovel (-3,2d2) <+1> 5.0 lb
-150 ft v1
-  item (8,26) a Staff of Shadows (7 charges)
 150 ft v2
   item (80,18) an Amulet of Haunted Dreams
 200 ft v2
-  boss Gorgol, the Butcher (44,25): drops the Round Shield of the Bloody Hand [+1,1d4] <+1> = +1 strength, betrayal
+  item (26,20) a Staff of Shadows (7 charges)
+  item (14,26) a Staff of Dismay (3 charges)
+200 ft v3
+  boss Gorgol, the Butcher (65,5): drops a Mithril Helm [-1,1d4]
 250 ft v1
   item (48,7) an Amulet of Regeneration
   item (81,14) 5 Spears of Gondolin (+0,1d9) 3.0 lb = slays trolls/orcs
 250 ft v2
-  item (33,24) a Human Skeleton
-  item (78,27) a Human Skeleton
+  item (88,18) a Human Skeleton
 250 ft v3
   item (24,17) a Staff of Foes (6 charges)
   item (18,19) a Staff of Freedom (6 charges)
@@ -9958,7 +9943,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   chest (95,27): the Glaive of Gaurin (-1,2d9) [+1] <+3> 8.0 lb = +3 tunneling, sharpness; the Battle Axe of Mothers' Woe (-3,3d5) <+1> 6.0 lb = +1 strength, +1 constitution, vampiric; bad: haunted; a Spear of Final Rest (+1,1d9) 3.0 lb = free action, slays undead
   item (55,37) a Cloak of Warmth [+2] = resist cold
 550 ft v2
-  chest (91,15): a Round Shield of Frost [+0,1d3] = resist fire
+  chest (91,15): a Kite Shield of Nogrod (-1) [+0,1d6] = sustain strength, sustain dexterity, sustain constitution, sustain grace; the Round Shield of the Bloody Hand [+1,1d4] <+1> = +1 strength, betrayal
   chest (43,21): the Kite Shield of the Swan (-2) [+0,1d7] <+4> = +4 will, sustain dexterity, sustain constitution
   item (45,22) a Great Axe (Vampiric) (-4,4d4) {cursed} 7.0 lb = vampiric; bad: hunger, cursed
   chest (43,25): a Cloak of Stealth [+1] <+3> = +3 stealth
@@ -9985,14 +9970,14 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   item (89,25) a Herb of Sustenance
   item (81,28) a Longsword (Defender) (+0,2d5) [+2] 2.5 lb
 150 ft v1
-  item (42,25) a Staff of Shadows (5 charges)
+  item (59,26) a Staff of Shadows (5 charges)
   boss Gorgol, the Butcher (54,19): drops a Shovel (-3,2d3) <+1> 4.5 lb
 150 ft v2
-  item (48,8) a Kite Shield (-2) [+0,1d6]
-  item (45,16) a War Hammer (-2,4d1) 7.0 lb
-  item (55,16) a Herb of Healing
+  item (73,9) a Human Skeleton
+  item (69,16) a Staff of Shadows (7 charges)
+  item (27,28) a Mattock (-5,5d2) <+2> 10.0 lb
 150 ft v3
-  item (16,9) a Potion of Clarity
+  item (23,19) a Potion of Clarity
 200 ft v3
   item (54,4) a Ring of Frost
   item (30,12) a Staff of Foes (6 charges)
@@ -10079,8 +10064,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 150 ft v1
   item (88,17) a Human Skeleton
 150 ft v2
-  item (34,24) a Potion of Constitution
-  item (38,25) a Potion of Clarity
+  item (76,21) a Potion of Constitution
 200 ft v2
   item (78,27) Leather Armour of Venom's End [-1,1d4] = resist poison
 250 ft v1
@@ -10304,8 +10288,6 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
   boss Gorgol, the Butcher (8,11): drops a Quarterstaff of the Helcaraxe (+1,2d6) [+2] <+1> 4.5 lb = +1 constitution, resist cold
 250 ft v1
   boss Boldog, the Merciless (21,32): drops a Ring of Sustenance; the Spear of Boldog (+0,1d12) 5.0 lb = protection from fear, slays wolves
-250 ft v2
-  item (57,36) a Staff of Foes (5 charges)
 250 ft v3
   item (8,27) a Human Skeleton
 300 ft v1
@@ -10385,7 +10367,7 @@ After " = ": what the item gives you (modifiers, sustains, resists, slays, abili
 50 ft v1
   item (88,18) a Great Helm [-2,1d3]
 100 ft v1
-  forge (33,15)
+  forge (26,24)
 100 ft v2
   item (65,6) a Potion of Clarity
   item (79,16) a Potion of Confusion

@@ -1,4 +1,4 @@
-NarSil 1.4.0-533-g436ccb789 seed catalog
+NarSil 1.4.0-536-gcd895ab4d seed catalog
 Seeds 501 to 600, levels at 50 ft to 600 ft, 3 visits each (v1 is the first level made at a depth, v2 the second, ...)
 A seed gives the same levels only on the same game, version and data.  Each level is listed as for
 a character diving straight down, killing each unique where it is first met (it is gone from the
