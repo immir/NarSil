@@ -129,7 +129,7 @@ choose_seed=(@answer=0 @answer=1001 @answer=$seed_opt @answer=-1)
 echo "== seeded levels: the seed typed at birth, not the harness's own randomness, fixes the first level"
 seeded_map() {
     rm -rf "$work/data"
-    NARSIL_SEED=$1 run "${choose_seed[@]}" @answer=0 @answer=0 @answer=0 @answer=0 @answer=2 @answer=2 @text= "@text=$2" @answer=0 @answer=0 @esc @map 2>/dev/null
+    NARSIL_SEED=$1 run "${choose_seed[@]}" @answer=0 @answer=0 @answer=0 @answer=0 "@text=$2" @answer=2 @answer=2 @text= @answer=0 @answer=0 @esc @map 2>/dev/null
 }
 map_a=$(seeded_map 7 424242); map_b=$(seeded_map 99 424242); map_c=$(seeded_map 7 424243)
 echo "$map_a" | grep -q '^map '
@@ -139,14 +139,14 @@ rm -rf "$work/data"
 
 echo "== the seed page: Random fills in a seed; with the summary ticked it lists what the seed holds, to the depth and visits asked"
 tab=$'\t'
-seedpage() { rm -rf "$work/data"; run "${choose_seed[@]}" @answer=0 @answer=0 @answer=0 @answer=0 @answer=2 @answer=2 @text= @prompt "@text=${tab}$1${tab}$2${tab}$3${tab}$4${tab}$5" @prompt "@text=${tab}$1${tab}$2${tab}$3${tab}$4${tab}$5" @text=424242 @answer=0 @answer=0 @esc 2>/dev/null; }
+seedpage() { rm -rf "$work/data"; run "${choose_seed[@]}" @answer=0 @answer=0 @answer=0 @answer=0 @prompt "@text=${tab}$1${tab}$2${tab}$3${tab}$4${tab}$5${tab}0" @prompt "@text=${tab}$1${tab}$2${tab}$3${tab}$4${tab}$5${tab}0" @text=424242 @answer=2 @answer=2 @text= @answer=0 @answer=0 @esc 2>/dev/null; }
 out=$(seedpage U 424242 1 3 1)
-echo "$out" | grep -qP '^#S\t1\t3\t1\t1$'
+echo "$out" | grep -qP '^#S\t1\t3\t1\t0$'
 [ "$(echo "$out" | grep -c '^#T')" -gt 0 ]
 out=$(seedpage U 424242 0 3 1)
 [ "$(echo "$out" | grep -c '^#T')" = 0 ]
 out=$(seedpage R "" 0 6 2)
-echo "$out" | grep -qP '^[0-9]{6,10}$'
+echo "$out" | grep -qP '^[0-9A-F]{6}$'
 rm -rf "$work/data"
 
 echo "== fixed experience (Sil-Q's birth option): 50,000 to spend at birth, and descending adds none"
@@ -197,7 +197,7 @@ if [ "$game" = silq ]; then
     echo "$out" | grep -qP '^1\t20\tYou straighten and adjust the feathering of an arrow\.$'  # an arrow a turn, all twenty (the count is the repeats)
     echo "== NarSil-Q: fletching stops when something disturbs (a Mewlip comes down the stairs): the rest of the stack is left plain"
     rm -rf "$work/data"
-    out=$(run "${archer[@]}" "${fletch_all[@]}" "${quit[@]}" 2>/dev/null)
+    out=$(NARSIL_SEED=28 run "${archer[@]}" "${fletch_all[@]}" "${quit[@]}" 2>/dev/null)  # a seed where one does (it depends on the level, so look again if the level code changes)
     echo "$out" | grep -q 'The Mewlip comes down the stair!'
     echo "$out" | grep -qP '^1\t([1-9]|1[0-9])\tYou straighten and adjust the feathering of an arrow\.$'
 else
@@ -619,7 +619,7 @@ rm -rf "$work/data"
 out=$(run @answer=0 @answer=0 @answer=0 @answer=0 @answer=2 @answer=2 @prompt @text=Bilbo @prompt)
 [ "$(echo "$out" | grep -c 'Dungeon seed')" -eq 0 ]
 rm -rf "$work/data"
-out=$(run "${choose_seed[@]}" @answer=0 @answer=0 @answer=0 @answer=0 @answer=2 @answer=2 @prompt @text=Bilbo @prompt)
+out=$(run "${choose_seed[@]}" @answer=0 @answer=0 @answer=0 @answer=0 @prompt @text= @answer=2 @answer=2 @prompt @text=Bilbo @prompt)  # asked once, before the stats, and not again at the name
 [ "$(echo "$out" | grep -c 'Dungeon seed')" -eq 1 ]
 
 echo "== panel: pack, character, skills (bought points kept across tabs), abilities; smithing design kept across tabs"
@@ -647,9 +647,9 @@ out=$(run "${birth[@]}" @die @enter @prompt @answer=3 @prompt @answer=-1 @prompt
 echo "$out" | grep -qP '^Knowledge\thistory\t'
 echo "$out" | grep -qP '^Knowledge\tscores\t'
 echo "$out" | grep -qP 'killed by the test harness at 50 ft\t'
-echo "$out" | grep -qP '^#H\tSeed [0-9]+$'
+echo "$out" | grep -qP '^#H\tSeed [0-9A-F]{6}$'
 grep -q 'Killed by the test harness' "$work/data/user/character-dump.txt"
-grep -qE '^ Seed +[0-9]+' "$work/data/user/character-dump.txt"
+grep -qE '^ Seed +[0-9A-F]{6}' "$work/data/user/character-dump.txt"
 grep -q '\[Last Messages\]' "$work/data/user/character-dump.txt"
 
 echo "== item descriptions carry the game's colours (an NB_COLOUR run)"

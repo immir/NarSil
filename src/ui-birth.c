@@ -971,12 +971,12 @@ static enum birth_stage stat_points_command(void)
  */
 static void get_seed_command(void)
 {
-	char text[16] = "";
+	char text[8] = "";
 
 	if (seed_game_requested || !OPT(player, birth_choose_seed)) return;
-	while (get_string("Seed for the dungeon (Enter for a random one): ", text, sizeof(text))
+	while (get_string("Seed for the dungeon, up to six hex digits (Enter for a random one): ", text, sizeof(text))
 			&& !seed_parse(text, &seed_game_requested)) {
-		msg("A seed is a number from 1 to 4294967295.");
+		msg("A seed is up to six hex digits, 1 to FFFFFF.");
 		seed_game_requested = 0;
 		text[0] = '\0';
 	}

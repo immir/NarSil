@@ -510,9 +510,9 @@ void spoil_seeds(const char *fname, uint32_t first_seed, uint32_t last_seed, int
 
 	file_putf(f, "%s %s seed catalog\n", game_title(), buildver);
 	if (first_seed == last_seed) {
-		file_putf(f, "Seed %u", first_seed);
+		file_putf(f, "Seed %06X", first_seed);
 	} else {
-		file_putf(f, "Seeds %u to %u", first_seed, last_seed);
+		file_putf(f, "Seeds %06X to %06X", first_seed, last_seed);
 	}
 	file_putf(f, ", levels at 50 ft to %d ft, %d visit%s each (v1 is the first level made at a depth, v2 the second, ...)\n",
 			  max_depth * 50, visits, visits == 1 ? "" : "s");
@@ -541,7 +541,7 @@ void spoil_seeds(const char *fname, uint32_t first_seed, uint32_t last_seed, int
 
 		struct text seen_egos = { 0 };
 
-		file_putf(f, "######## Seed %u\n", seed);
+		file_putf(f, "######## Seed %06X\n", seed);
 		for (int depth = 1; depth <= max_depth; depth++)
 			for (int visit = 0; visit < visits; visit++) {
 				const struct text *t = level_at(&levels, depth, visit);
@@ -563,28 +563,19 @@ void spoil_seeds(const char *fname, uint32_t first_seed, uint32_t last_seed, int
  * The best finds only (the apps' seed page)
  * ------------------------------------------------------------------------ */
 
-/* The biggest "+N" in an item's effects: what stat or skill it raises the most */
-static int biggest_bonus(const char *effect)
-{
-	int best = 0;
-
-	for (const char *c = effect; (c = strchr(c, '+')); c++)
-		if (c[1] >= '0' && c[1] <= '9') best = MAX(best, atoi(c + 1));
-	return best;
-}
-
 /* Whether a listed item is worth a look: an artefact, a light or a pair of boots of Speed, a bow of Radiance, or an ego
- * item with a real bonus (+2 or more); cursed things never are */
+ * item that gives something (its effects are listed after " = "), unless it is only a drawback; cursed things never are */
 static bool best_item(const char *text)
 {
 	static const char *const named[] = { "Feanorian Lamp", "Lesser Jewel", "of Speed", "of Radiance", "of Brilliance",
-		"Gloves of Archery", "Ring of Strength", "Ring of Dexterity", "of Hador's House" };
+		"Gloves of Archery", "Ring of Strength", "Ring of Dexterity" };
 	const char *const effect = strstr(text, " = ");
 
 	if (prefix(text, "the ")) return true;
 	if (strstr(text, "{cursed}")) return false;
 	for (size_t i = 0; i < N_ELEMENTS(named); i++) if (strstr(text, named[i])) return true;
-	return effect && biggest_bonus(effect) >= 2;
+	if (!effect) return false;
+	return !prefix(effect + 3, "bad:") && !prefix(effect + 3, "cumbersome");
 }
 
 /* The items of a "; "-separated list that are worth a look, joined the same way; how many */

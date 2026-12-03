@@ -1002,7 +1002,9 @@ static void character_sheet(void)
 		player->depth < player_min_depth(player) ? COLOUR_YELLOW : COLOUR_L_GREEN);
 	info_add("Light radius\t%d\t%d\t\n", player->upkeep->cur_light, COLOUR_L_GREEN);
 	info_add("Game turn\t%d\t%d\t\n", player->turn, COLOUR_L_GREEN);
-	info_add("Seed\t%u\t%d\t%s\n", seed_game, COLOUR_L_BLUE, game_title());
+	char seed[8];
+	seed_text(seed, sizeof(seed), seed_game);
+	info_add("Seed\t%s\t%d\t%s\n", seed, COLOUR_L_BLUE, game_title());
 	if (player->oath_type) {
 		info_add("Oath\t%s%s\t%d\t%s\n", player_oath_name(player), player_oath_broken(player) ? " (broken)" : "",
 			player_oath_broken(player) ? COLOUR_L_RED : COLOUR_L_GREEN, player_oath_vow(player));

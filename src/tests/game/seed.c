@@ -380,15 +380,17 @@ static int test_save_load_keeps_seeds(void *state) {
 static int test_seed_parse(void *state) {
 	uint32_t seed = 99;
 
-	require(seed_parse("12345", &seed)); eq(seed, 12345);
-	require(seed_parse("  42  ", &seed)); eq(seed, 42);
-	require(seed_parse("4294967295", &seed)); eq(seed, 4294967295U);
+	require(seed_parse("3039", &seed)); eq(seed, 0x3039);
+	require(seed_parse("0a3F9c", &seed)); eq(seed, 0xA3F9C);
+	require(seed_parse("0xFF", &seed)); eq(seed, 0xFF);
+	require(seed_parse("  42  ", &seed)); eq(seed, 0x42);
+	require(seed_parse("FFFFFF", &seed)); eq(seed, 0xFFFFFF);
 	require(seed_parse("", &seed)); eq(seed, 0);
 	require(seed_parse("   ", &seed)); eq(seed, 0);
 	require(!seed_parse("0", &seed));
-	require(!seed_parse("4294967296", &seed));
+	require(!seed_parse("1000000", &seed));
 	require(!seed_parse("99999999999999999999", &seed));
-	require(!seed_parse("12ab", &seed));
+	require(!seed_parse("12xb", &seed));
 	require(!seed_parse("-5", &seed));
 	require(!seed_parse("1 2", &seed));
 	ok;
@@ -446,7 +448,7 @@ static int test_catalog_is_reproducible(void *state) {
 
 	require(strlen(one) > 300);
 	require(strstr(one, "seed catalog") != NULL);
-	require(strstr(one, "######## Seed 5150\n") != NULL);
+	require(strstr(one, "######## Seed 00141E\n") != NULL);
 	require(strstr(one, "item (") != NULL || strstr(one, "boss ") != NULL);
 	require(strstr(one, "(nothing)") == NULL);
 	require(strstr(one, "If a boss is killed earlier\n") == NULL);
@@ -466,11 +468,11 @@ static int test_catalog_range(void *state) {
 	spoil_seeds("SeedRange", 5150, 5157, 12, 3);
 	char *range = slurp("SeedRange");
 
-	require(strstr(range, "Seeds 5150 to 5157") != NULL);
+	require(strstr(range, "Seeds 00141E to 001425") != NULL);
 	for (uint32_t seed = 5150; seed <= 5157; seed++) {
 		spoil_seeds("SeedOne", seed, seed, 12, 3);
 		char *one = slurp("SeedOne");
-		const char *levels = strstr(one, format("######## Seed %u\n", seed));
+		const char *levels = strstr(one, format("######## Seed %06X\n", seed));
 
 		require(levels != NULL);
 		require(strstr(range, levels) != NULL);

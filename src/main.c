@@ -444,7 +444,7 @@ int main(int argc, char *argv[])
 				puts("  -w             Resurrect dead character (marks savefile)");
 				puts("  -g             Request graphics mode");
 				puts("  -u<who>        Use your <who> savefile");
-				puts("  -S<seed>       Start new characters with this seed (a number): same seed, same levels");
+				puts("  -S<seed>       Start new characters with this seed (hex, up to six digits): same seed, same levels");
 				puts("  -d<dir>=<path> Override a specific directory with <path>. <path> can be:");
 				for (i = 0; i < (int)N_ELEMENTS(change_path_values); i++) {
 #ifdef SETGID

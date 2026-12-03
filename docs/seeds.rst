@@ -4,7 +4,7 @@
 Seeds
 =====
 
-Every game has a **seed**, a number from 1 to 4294967295.  The seed fixes the dungeon: the same seed,
+Every game has a **seed**, three bytes, written as up to six hex digits such as ``0A3F9C`` (``000001`` to ``FFFFFF``).  The seed fixes the dungeon: the same seed,
 played on the same version of the same game, gives the same levels, with the same items and monsters in
 the same places, however you play.  Combat, monster behaviour and everything else that happens as you play
 stays random.  A seed is how you share a game ("this seed has a Spear of Doriath on 200 feet") or compare
@@ -14,8 +14,8 @@ The seed
 ========
 
 A new character gets a random seed.  To choose one, turn on the birth option "Choose the dungeon's seed"
-(``birth_choose_seed``) before the name is asked; you are then asked for a seed after the name.  Type a number,
-or press Enter for a random one.  From the command line, ``-S<seed>`` starts new characters with that seed and
+(``birth_choose_seed``) before the stats are bought; once the birth options are confirmed you are asked for a seed, before
+the stats.  Type up to six hex digits (either case), or press Enter for a random one.  From the command line, ``-S<seed>`` starts new characters with that seed and
 skips the question, whether or not the option is on.
 
 The seed is shown on the character sheet (``@``), in the character dump, and on the death screen, below
@@ -45,9 +45,9 @@ The seed catalog
 
 The spoiler front end can list what a seed holds, so that you can pick a seed to play or to share::
 
-    ./narsil -mspoil -- -l catalog.txt -S 424242 -D 12 -V 3
+    ./narsil -mspoil -- -l catalog.txt -S 424242 -D 12 -V 3   # seed 0x424242
 
-``-l`` names the output file, ``-S`` is the seed or a range of them such as ``1-100``, ``-D`` the deepest
+``-l`` names the output file, ``-S`` is the seed or a range of them such as ``1-64`` (hex), ``-D`` the deepest
 level to list (default all), ``-V`` the number of visits to each depth (default 3).  Each seed is a section, and each level of it that has anything notable
 is a heading ("250 ft v2" is the second level made at 250 feet) over one line for each of:
 
@@ -91,18 +91,18 @@ For NarSil-Q, use the launcher, which sets up NarSil-Q's data first::
 Ready-made lists
 ================
 
-``docs/seed-lists/`` holds catalogs for seeds 1 to 1000, levels 1 to 12 (50 to 600 feet), three visits each, ten files of a hundred seeds for each game::
+``docs/seed-lists/`` holds catalogs for seeds ``000001`` to ``0003E8`` (1 to 1000 in decimal), levels 1 to 12 (50 to 600 feet), three visits each, ten files of a hundred seeds (``0x64``) for each game::
 
-    narsil-seeds-1-100.txt  ...  narsil-seeds-901-1000.txt
-    narsil-q-seeds-1-100.txt  ...  narsil-q-seeds-901-1000.txt
+    narsil-seeds-000001-000064.txt  ...  narsil-seeds-000385-0003E8.txt
+    narsil-q-seeds-000001-000064.txt  ...  narsil-q-seeds-000385-0003E8.txt
 
-``narsil-q-interesting-seeds.txt`` has the 200 best of seeds 1001 to 50000 for NarSil-Q (the top 25 for each style of play,
+``narsil-q-interesting-seeds.txt`` has the 200 best of seeds ``0003E9`` to ``00C350`` (1001 to 50000 in decimal) for NarSil-Q (the top 25 for each style of play,
 scored by the artefacts and good ego items a seed holds, early finds counting more), with an index by style.
 
 Search them for what you want (``Doriath``, ``Iron Crown``, ``forge``, a unique's name) and play that seed.
 Each file's first line names the game and version it was made with, and it only holds for that one.  If the
 game has changed since, regenerate them with ``tools/gen-seed-lists.sh`` (a built desktop game is needed; it runs
-the files in parallel), or make a different range, depth or visit count with its ``FIRST``, ``LAST``, ``DEPTH``
+the files in parallel), or make a different range, depth or visit count with its ``FIRST``, ``LAST`` (decimal), ``DEPTH``
 and ``VISITS`` settings.
 
 Artefacts and seeds: notes for the future

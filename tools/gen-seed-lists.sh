@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Writes the seed lists in docs/seed-lists/: what seeds FIRST-LAST hold on levels 1-DEPTH (VISITS visits each), for NarSil and for NarSil-Q, CHUNK seeds to a file, JOBS files at a time.
 # Needs a built desktop game (./configure --with-no-install && make).
-#   tools/gen-seed-lists.sh                       # seeds 1-1000, levels 1-12, 3 visits each, 100 seeds a file
+#   tools/gen-seed-lists.sh                       # seeds 1-1000 (decimal here; the files name them in hex), levels 1-12, 3 visits each, 100 seeds a file
 #   OUT=dir GAMES=narsil-q picks another folder, or one game
 #   FIRST=1 LAST=20 CHUNK=20 DEPTH=6 tools/gen-seed-lists.sh
 # A list's first line names the game and version it was made with: a seed gives the same levels only there.
@@ -24,7 +24,7 @@ trap 'rm -rf "$scratch"' EXIT
 jobs_file=$scratch/jobs
 for ((a = first; a <= last; a += chunk)); do
     b=$((a + chunk - 1)); ((b > last)) && b=$last
-    for g in $games; do echo "$g $a $b" >> "$jobs_file"; done
+    for g in $games; do printf '%s %06X %06X\n' "$g" "$a" "$b" >> "$jobs_file"; done
 done
 
 run_job() {

@@ -1,5 +1,6 @@
 package org.narsil.android
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,10 +23,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.narsil.android.NarSilNative as N
+
+/** Whether the page's options are open: kept across the prompt being asked again after each action. */
+private var optionsOpen by mutableStateOf(false)
 
 private const val MAX_DEPTH = 12
 private const val MAX_VISITS = 5
@@ -45,22 +50,29 @@ fun SeedPrompt(p: GameState.Prompt.Text, page: GameState.Prompt.SeedPage, onCanc
         title = { Text(p.title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(text, { t -> if (t.length <= p.maxBytes && t.all { it.isDigit() }) text = t }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(text, { t -> val u = t.uppercase(); if (u.length <= p.maxBytes && u.all { it in '0'..'9' || it in 'A'..'F' }) text = u }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, capitalization = KeyboardCapitalization.Characters),
+                    textStyle = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace, fontSize = 18.sp), modifier = Modifier.fillMaxWidth())
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(page.show, { act("U", show = it) })
                     Text("Show what this seed holds", modifier = Modifier.weight(1f))
                     if (page.show) TextButton(onClick = { act("U") }) { Text("Update") }
                 }
                 if (page.show) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(page.best, { act("U", best = it) })
-                        Text("Only the best finds", modifier = Modifier.weight(1f))
+                    Row(Modifier.fillMaxWidth().clickable { optionsOpen = !optionsOpen }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Options", Modifier.weight(1f), color = Ui.Gold)
+                        Text(if (optionsOpen) "\u25be" else "to ${page.depth * 50} ft, ${page.visits} visit${if (page.visits == 1) "" else "s"} \u25b8", color = Ui.Sub, fontSize = 13.sp)
                     }
-                    Stepper("Deepest level", "${page.depth * 50} ft", page.depth > 1, page.depth < MAX_DEPTH,
-                        { act("U", depth = page.depth - 1) }, { act("U", depth = page.depth + 1) })
-                    Stepper("Visits to each level", "${page.visits}", page.visits > 1, page.visits < MAX_VISITS,
-                        { act("U", visits = page.visits - 1) }, { act("U", visits = page.visits + 1) })
+                    if (optionsOpen) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(page.best, { act("U", best = it) })
+                            Text("Only the best finds", modifier = Modifier.weight(1f))
+                        }
+                        Stepper("Deepest level", "${page.depth * 50} ft", page.depth > 1, page.depth < MAX_DEPTH,
+                            { act("U", depth = page.depth - 1) }, { act("U", depth = page.depth + 1) })
+                        Stepper("Visits to each level", "${page.visits}", page.visits > 1, page.visits < MAX_VISITS,
+                            { act("U", visits = page.visits - 1) }, { act("U", visits = page.visits + 1) })
+                    }
                     Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) { SeedSummaryView(page.summary) }
                 }
             }

@@ -289,7 +289,7 @@ static struct panel *get_panel_seed(void) {
 
 	/* The seed is settled when the character is accepted, so there is none to show during birth */
 	if (character_generated) {
-		panel_line(p, COLOUR_L_BLUE, "Seed", "%u", seed_game);
+		{ char seed[8]; seed_text(seed, sizeof(seed), seed_game); panel_line(p, COLOUR_L_BLUE, "Seed", "%s", seed); }
 	} else {
 		panel_space(p);
 	}

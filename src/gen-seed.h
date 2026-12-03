@@ -37,7 +37,10 @@ extern uint32_t seed_game;
 extern uint32_t seed_game_requested;
 
 void seed_game_choose(void);
+/* A seed is three bytes: 1 to FFFFFF, written in hex */
+#define SEED_MAX 0xFFFFFFu
 bool seed_parse(const char *text, uint32_t *seed);
+void seed_text(char *buf, size_t size, uint32_t seed);
 uint32_t seed_random(void);
 uint32_t level_seed(uint32_t game_seed, int depth, int visit);
 int level_visit(const struct player *p, int depth);

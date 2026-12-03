@@ -147,6 +147,7 @@ struct SeedPromptView: View {
     let page: SeedPage
     let answer: (Int) -> Void
     @State private var text = ""
+    @AppStorage("seedOptionsOpen") private var optionsOpen = false
 
     private func act(_ action: String, show: Bool? = nil, depth: Int? = nil, visits: Int? = nil, best: Bool? = nil) {
         let t = text.trimmingCharacters(in: .whitespaces)
@@ -169,11 +170,14 @@ struct SeedPromptView: View {
             VStack(spacing: 12) {
                 Text(prompt.title).scaledFont(17, weight: .semibold).foregroundColor(.white)
                 TextField("", text: $text)
-                    .keyboardType(.numberPad)
+                    .keyboardType(.asciiCapable)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                    .font(.system(size: 18, design: .monospaced))
                     .textFieldStyle(.roundedBorder)
                     .onChange(of: text) { t in
-                        let digits = String(t.filter(\.isNumber).prefix(prompt.maxBytes))
-                        if digits != t { text = digits }
+                        let hex = String(t.uppercased().filter(\.isHexDigit).prefix(prompt.maxBytes))
+                        if hex != t { text = hex }
                     }
                 HStack {
                     Toggle("Show what this seed holds", isOn: Binding(get: { page.show }, set: { act("U", show: $0) }))
@@ -181,11 +185,21 @@ struct SeedPromptView: View {
                     if page.show { Button("Update") { act("U") } }
                 }
                 if page.show {
-                    Toggle("Only the best finds", isOn: Binding(get: { page.best }, set: { act("U", best: $0) })).foregroundColor(.white)
-                    stepper("Deepest level", "\(page.depth * 50) ft", down: page.depth > 1, up: page.depth < 12,
-                            { act("U", depth: page.depth - 1) }, { act("U", depth: page.depth + 1) })
-                    stepper("Visits to each level", "\(page.visits)", down: page.visits > 1, up: page.visits < 5,
-                            { act("U", visits: page.visits - 1) }, { act("U", visits: page.visits + 1) })
+                    Button { optionsOpen.toggle() } label: {
+                        HStack {
+                            Text("Options").foregroundColor(Palette.gold)
+                            Spacer()
+                            Text(optionsOpen ? "\u{25be}" : "to \(page.depth * 50) ft, \(page.visits) visit\(page.visits == 1 ? "" : "s") \u{25b8}")
+                                .font(.system(size: 13)).foregroundColor(Palette.sub)
+                        }
+                    }
+                    if optionsOpen {
+                        Toggle("Only the best finds", isOn: Binding(get: { page.best }, set: { act("U", best: $0) })).foregroundColor(.white)
+                        stepper("Deepest level", "\(page.depth * 50) ft", down: page.depth > 1, up: page.depth < 12,
+                                { act("U", depth: page.depth - 1) }, { act("U", depth: page.depth + 1) })
+                        stepper("Visits to each level", "\(page.visits)", down: page.visits > 1, up: page.visits < 5,
+                                { act("U", visits: page.visits - 1) }, { act("U", visits: page.visits + 1) })
+                    }
                     ScrollView { SeedSummaryView(lines: page.summary) }
                     .frame(maxHeight: 360)
                 }

@@ -50,8 +50,17 @@ uint32_t seed_random(void)
 {
 	uint32_t seed = 0;
 
-	while (!seed) seed = (Rand_div(0x10000) << 16) | Rand_div(0x10000);
+	/* Two draws, as when a seed had 32 bits, so the rest of a game's random numbers are unchanged */
+	while (!seed) seed = ((Rand_div(0x10000) << 16) | Rand_div(0x10000)) & SEED_MAX;
 	return seed;
+}
+
+/**
+ * A seed as players see it: three bytes of hex digits, such as 0A3F9C.
+ */
+void seed_text(char *buf, size_t size, uint32_t seed)
+{
+	strnfmt(buf, size, "%06X", (unsigned)seed);
 }
 
 void seed_game_choose(void)
@@ -64,8 +73,8 @@ void seed_game_choose(void)
 }
 
 /**
- * Read a seed typed by a player: decimal digits, 1 to 4294967295.  Blank is allowed and means
- * "choose one" (*seed is 0); anything else, including 0 and an overflow, is refused.
+ * Read a seed typed by a player: up to six hex digits (an optional 0x first, either case), 1 to FFFFFF.
+ * Blank is allowed and means "choose one" (*seed is 0); anything else, including 0 and too many digits, is refused.
  */
 bool seed_parse(const char *text, uint32_t *seed)
 {
@@ -74,9 +83,10 @@ bool seed_parse(const char *text, uint32_t *seed)
 	while (*text == ' ') text++;
 	*seed = 0;
 	if (!*text) return true;
-	for (; *text >= '0' && *text <= '9'; text++) {
-		value = value * 10 + (uint64_t)(*text - '0');
-		if (value > UINT32_MAX) return false;
+	if (text[0] == '0' && (text[1] == 'x' || text[1] == 'X')) text += 2;
+	for (; isxdigit((unsigned char)*text); text++) {
+		value = value * 16 + (uint64_t)(*text <= '9' ? *text - '0' : (*text | 0x20) - 'a' + 10);
+		if (value > SEED_MAX) return false;
 	}
 	while (*text == ' ') text++;
 	if (*text || !value) return false;

@@ -59,7 +59,7 @@ const char help_spoil[] =
 	"              -M fname    Write extended monster spoilers to fname\n"
 	"              -o fname    Write object spoilers to fname\n"
 	"              -l fname    Write a seed catalog to fname: what the seed -S gives on each level\n"
-	"              -S seed     The seed for -l (a number, 1 to 4294967295), or a range such as 1-100\n"
+	"              -S seed     The seed for -l (hex, 1 to FFFFFF), or a range such as 1-64\n"
 	"              -D depth    Deepest level for -l (default: all)\n"
 	"              -V visits   Visits to each depth for -l (default 3)\n";
 
@@ -118,11 +118,11 @@ errr init_spoil(int argc, char *argv[]) {
 				if (!seed_parse(first, &catalog_seed) || !catalog_seed
 						|| (dash && (!seed_parse(dash + 1, &catalog_seed_last) || catalog_seed_last < catalog_seed
 						|| !catalog_seed_last))) {
-					printf("init-spoil: '-S' needs a seed or a range of seeds, such as 7 or 1-100\n");
+					printf("init-spoil: '-S' needs a seed or a range of seeds, such as 7 or 1-64 (hex)\n");
 					result = 1;
 				}
 				if (!dash) catalog_seed_last = catalog_seed;
-			} else if (!seed_parse(argv[i + 1], &value) || !value) {
+			} else if (!(value = (uint32_t)strtoul(argv[i + 1], NULL, 10))) {
 				printf("init-spoil: '%s' needs a positive number\n", argv[i]);
 				result = 1;
 			} else if (letter == 'D') {

@@ -312,10 +312,12 @@ static int birth_options_on(void)
 }
 
 /* After sex, before any experience is spent: the birth options that are on, to keep or change. */
+static void seed_stage(void);
+
 static enum birth_stage options_stage(const bool backwards)
 {
 	for (;;) {
-		if (!birth_options_on()) return backwards ? BIRTH_SEX_CHOICE : BIRTH_STAT_POINTS;
+		if (!birth_options_on()) { if (!backwards) seed_stage(); return backwards ? BIRTH_SEX_CHOICE : BIRTH_STAT_POINTS; }
 		begin("birth-options", "Birth options");
 		para("These birth options are on for this character. They change how the game is played, and cannot be changed once it begins.");
 		for (int i = 0; i < OPT_MAX; i++)
@@ -329,6 +331,7 @@ static enum birth_stage options_stage(const bool backwards)
 			continue;
 		}
 		if (a < 0) return BIRTH_SEX_CHOICE;
+		seed_stage();
 		return BIRTH_STAT_POINTS;
 	}
 }
@@ -422,17 +425,21 @@ static bool ask_text(const char *title, char *buf, size_t cap, bool random_allow
  */
 enum { SEED_SUMMARY_DEPTH = 6, SEED_SUMMARY_VISITS = 2, SEED_SUMMARY_MAX_DEPTH = 12, SEED_SUMMARY_MAX_VISITS = 5, SEED_SUMMARY_CAP = 40000 };
 
+/* Asked once for each character: reset when birth starts over */
+static bool seed_asked;
+
 static void seed_stage(void)
 {
-	char text[16] = "";
+	char text[8] = "";
 	bool show = false, best = true;
 	int depth = SEED_SUMMARY_DEPTH, visits = SEED_SUMMARY_VISITS;
 	char *summary = NULL;
 
-	if (seed_game_requested || !OPT(player, birth_choose_seed)) return;
+	if (seed_asked || seed_game_requested || !OPT(player, birth_choose_seed)) return;
+	seed_asked = true;
 	for (;;) {
 		native_prompt_begin();
-		native_prompt_add("Dungeon seed (blank for a random one)\n%s\n%d\n1\n#S\t%d\t%d\t%d\t%d\n", text, (int)sizeof(text) - 1, show, depth, visits, best);
+		native_prompt_add("Dungeon seed (up to six hex digits; blank for a random one)\n%s\n%d\n1\n#S\t%d\t%d\t%d\t%d\n", text, 6, show, depth, visits, best);
 		if (show && summary) {
 			const char *line = summary;
 
@@ -456,7 +463,7 @@ static void seed_stage(void)
 			if (seed_parse(answer, &seed_game_requested)) break;
 			seed_game_requested = 0;
 			text[0] = '\0';
-			msg("A seed is a number from 1 to 4294967295.");
+			msg("A seed is up to six hex digits, 1 to FFFFFF.");
 			continue;
 		}
 		/* "\tA\tseed\tshown\tdepth\tvisits" */
@@ -476,7 +483,7 @@ static void seed_stage(void)
 		}
 		depth = MAX(1, MIN(depth, SEED_SUMMARY_MAX_DEPTH));
 		visits = MAX(1, MIN(visits, SEED_SUMMARY_MAX_VISITS));
-		if (action == 'R') strnfmt(text, sizeof(text), "%u", seed_random());
+		if (action == 'R') seed_text(text, sizeof(text), seed_random());
 		string_free(summary);
 		summary = NULL;
 		if (!show) continue;
@@ -593,6 +600,7 @@ void native_do_birth(void)
 	while (!done) {
 		switch (current) {
 			case BIRTH_RESET:
+				seed_asked = false;
 				cmdq_push(CMD_BIRTH_RESET);
 				next = BIRTH_BUILDS;
 				break;
@@ -853,7 +861,7 @@ void native_death_screen(void)
 		if (!player->escaped && !streq(player->died_from, "Retiring"))
 			para("%s was killed by %s at %d ft.", player->full_name, player->died_from, player->depth * 50);
 		para("Experience %d · deepest %d ft · %d turns", player->exp, player->max_depth * 50, player->turn);
-		para("Seed %u", seed_game);
+		{ char seed[8]; seed_text(seed, sizeof(seed), seed_game); para("Seed %s", seed); }
 		if (!dumped) para("The character dump could not be written.");
 		option(1, "Character", NULL, NULL);
 		option(1, "Inventory and equipment", NULL, NULL);
