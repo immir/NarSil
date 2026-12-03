@@ -121,7 +121,7 @@ struct TextPrompt: Equatable {
     var seed: SeedPage? = nil
 }
 /// The seed prompt's page: whether the summary is shown, how far it reaches, and its lines.
-struct SeedPage: Equatable { let show: Bool; let depth: Int, visits: Int; let summary: [String] }
+struct SeedPage: Equatable { let show: Bool; let depth: Int, visits: Int; let best: Bool; let summary: [String] }
 struct ScreenPrompt: Equatable {
     let stage: String, title: String
     let paragraphs: [String]

@@ -141,7 +141,7 @@ echo "== the seed page: Random fills in a seed; with the summary ticked it lists
 tab=$'\t'
 seedpage() { rm -rf "$work/data"; run "${choose_seed[@]}" @answer=0 @answer=0 @answer=0 @answer=0 @answer=2 @answer=2 @text= @prompt "@text=${tab}$1${tab}$2${tab}$3${tab}$4${tab}$5" @prompt "@text=${tab}$1${tab}$2${tab}$3${tab}$4${tab}$5" @text=424242 @answer=0 @answer=0 @esc 2>/dev/null; }
 out=$(seedpage U 424242 1 3 1)
-echo "$out" | grep -qP '^#S\t1\t3\t1$'
+echo "$out" | grep -qP '^#S\t1\t3\t1\t1$'
 [ "$(echo "$out" | grep -c '^#T')" -gt 0 ]
 out=$(seedpage U 424242 0 3 1)
 [ "$(echo "$out" | grep -c '^#T')" = 0 ]

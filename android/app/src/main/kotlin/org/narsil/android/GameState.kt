@@ -92,7 +92,7 @@ class GameState {
         data class Options(val page: String, val title: String, val rows: List<OptionRow>) : Prompt
         data class Text(val title: String, val initial: String, val maxBytes: Int, val random: Boolean, val seed: SeedPage? = null) : Prompt
         /** The seed prompt's page: whether the summary is shown, how far it reaches, and the summary's lines. */
-        data class SeedPage(val show: Boolean, val depth: Int, val visits: Int, val summary: List<String>)
+        data class SeedPage(val show: Boolean, val depth: Int, val visits: Int, val best: Boolean, val summary: List<String>)
         data class Screen(val stage: String, val title: String, val paragraphs: List<String>, val options: List<ScreenOption>,
                           val stats: List<BirthStat>, val pointsLeft: Int, val pointsTotal: Int,
                           val skills: List<Pair<String, String>> = emptyList(), val combat: List<Pair<String, String>> = emptyList(),

@@ -38,8 +38,8 @@ private const val MAX_VISITS = 5
 @Composable
 fun SeedPrompt(p: GameState.Prompt.Text, page: GameState.Prompt.SeedPage, onCancel: () -> Unit) {
     var text by remember(p) { mutableStateOf(p.initial) }
-    fun act(action: String, show: Boolean = page.show, depth: Int = page.depth, visits: Int = page.visits) =
-        N.nativeAnswerText("\t$action\t${text.trim()}\t${if (show) 1 else 0}\t$depth\t$visits")
+    fun act(action: String, show: Boolean = page.show, depth: Int = page.depth, visits: Int = page.visits, best: Boolean = page.best) =
+        N.nativeAnswerText("\t$action\t${text.trim()}\t${if (show) 1 else 0}\t$depth\t$visits\t${if (best) 1 else 0}")
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text(p.title) },
@@ -53,14 +53,15 @@ fun SeedPrompt(p: GameState.Prompt.Text, page: GameState.Prompt.SeedPage, onCanc
                     if (page.show) TextButton(onClick = { act("U") }) { Text("Update") }
                 }
                 if (page.show) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(page.best, { act("U", best = it) })
+                        Text("Only the best finds", modifier = Modifier.weight(1f))
+                    }
                     Stepper("Deepest level", "${page.depth * 50} ft", page.depth > 1, page.depth < MAX_DEPTH,
                         { act("U", depth = page.depth - 1) }, { act("U", depth = page.depth + 1) })
                     Stepper("Visits to each level", "${page.visits}", page.visits > 1, page.visits < MAX_VISITS,
                         { act("U", visits = page.visits - 1) }, { act("U", visits = page.visits + 1) })
-                    Column(Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState())) {
-                        Text(page.summary.joinToString("\n").ifBlank { "Nothing notable." }, fontFamily = FontFamily.Monospace,
-                            fontSize = 11.sp, lineHeight = 14.sp, color = Ui.Body)
-                    }
+                    Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) { SeedSummaryView(page.summary) }
                 }
             }
         },

@@ -148,9 +148,9 @@ struct SeedPromptView: View {
     let answer: (Int) -> Void
     @State private var text = ""
 
-    private func act(_ action: String, show: Bool? = nil, depth: Int? = nil, visits: Int? = nil) {
+    private func act(_ action: String, show: Bool? = nil, depth: Int? = nil, visits: Int? = nil, best: Bool? = nil) {
         let t = text.trimmingCharacters(in: .whitespaces)
-        Native.answerText("\t\(action)\t\(t)\t\((show ?? page.show) ? 1 : 0)\t\(depth ?? page.depth)\t\(visits ?? page.visits)")
+        Native.answerText("\t\(action)\t\(t)\t\((show ?? page.show) ? 1 : 0)\t\(depth ?? page.depth)\t\(visits ?? page.visits)\t\((best ?? page.best) ? 1 : 0)")
     }
 
     private func stepper(_ label: String, _ value: String, down: Bool, up: Bool, _ minus: @escaping () -> Void, _ plus: @escaping () -> Void) -> some View {
@@ -181,16 +181,13 @@ struct SeedPromptView: View {
                     if page.show { Button("Update") { act("U") } }
                 }
                 if page.show {
+                    Toggle("Only the best finds", isOn: Binding(get: { page.best }, set: { act("U", best: $0) })).foregroundColor(.white)
                     stepper("Deepest level", "\(page.depth * 50) ft", down: page.depth > 1, up: page.depth < 12,
                             { act("U", depth: page.depth - 1) }, { act("U", depth: page.depth + 1) })
                     stepper("Visits to each level", "\(page.visits)", down: page.visits > 1, up: page.visits < 5,
                             { act("U", visits: page.visits - 1) }, { act("U", visits: page.visits + 1) })
-                    ScrollView {
-                        Text(page.summary.isEmpty ? "Nothing notable." : page.summary.joined(separator: "\n"))
-                            .font(.system(size: 11, design: .monospaced)).foregroundColor(Palette.body)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .frame(maxHeight: 280)
+                    ScrollView { SeedSummaryView(lines: page.summary) }
+                    .frame(maxHeight: 360)
                 }
                 HStack {
                     Button("Random") { act("R") }

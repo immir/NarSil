@@ -559,12 +559,117 @@ void spoil_seeds(const char *fname, uint32_t first_seed, uint32_t last_seed, int
 	mem_free(sites);
 }
 
+/* ------------------------------------------------------------------------
+ * The best finds only (the apps' seed page)
+ * ------------------------------------------------------------------------ */
+
+/* The biggest "+N" in an item's effects: what stat or skill it raises the most */
+static int biggest_bonus(const char *effect)
+{
+	int best = 0;
+
+	for (const char *c = effect; (c = strchr(c, '+')); c++)
+		if (c[1] >= '0' && c[1] <= '9') best = MAX(best, atoi(c + 1));
+	return best;
+}
+
+/* Whether a listed item is worth a look: an artefact, a light or a pair of boots of Speed, a bow of Radiance, or an ego
+ * item with a real bonus (+2 or more); cursed things never are */
+static bool best_item(const char *text)
+{
+	static const char *const named[] = { "Feanorian Lamp", "Lesser Jewel", "of Speed", "of Radiance", "of Brilliance",
+		"Gloves of Archery", "Ring of Strength", "Ring of Dexterity", "of Hador's House" };
+	const char *const effect = strstr(text, " = ");
+
+	if (prefix(text, "the ")) return true;
+	if (strstr(text, "{cursed}")) return false;
+	for (size_t i = 0; i < N_ELEMENTS(named); i++) if (strstr(text, named[i])) return true;
+	return effect && biggest_bonus(effect) >= 2;
+}
+
+/* The items of a "; "-separated list that are worth a look, joined the same way; how many */
+static int best_of(const char *list, char *out, size_t cap)
+{
+	char copy[2048];
+	char *items[64];
+	int n = 0, kept = 0;
+
+	my_strcpy(copy, list, sizeof(copy));
+	out[0] = '\0';
+	for (char *c = copy; c && n < 64;) {
+		char *const sep = strstr(c, "; ");
+
+		if (sep) *sep = '\0';
+		if (prefix(c, "bad:") && n) {
+			/* a drawback belongs to the item before it */
+			size_t at = strlen(items[n - 1]);
+
+			items[n - 1][at] = ';';
+			items[n - 1][at + 1] = ' ';
+			memmove(items[n - 1] + at + 2, c, strlen(c) + 1);
+			if (!sep) break;
+			c = sep + 2;
+			continue;
+		}
+		items[n++] = c;
+		c = sep ? sep + 2 : NULL;
+	}
+	for (int i = 0; i < n; i++) {
+		if (!best_item(items[i])) continue;
+		if (kept++) my_strcat(out, "; ", cap);
+		my_strcat(out, items[i], cap);
+	}
+	return kept;
+}
+
+/* One listing line cut down to the best finds: false if nothing of it is left */
+static bool best_line(const char *line, char *out, size_t cap)
+{
+	const char *const kind = line + 2;
+	const char *const after = strstr(line, "): ");
+
+	if (prefix(kind, "forge") || prefix(kind, "vault")) { my_strcpy(out, line, cap); return true; }
+	if (prefix(kind, "item")) {
+		const char *const text = strstr(line, ") ");
+
+		if (!text || !best_item(text + 2)) return false;
+		my_strcpy(out, line, cap);
+		return true;
+	}
+	if (prefix(kind, "chest") && after) {
+		char list[2048];
+
+		if (!best_of(after + 3, list, sizeof(list))) return false;
+		strnfmt(out, cap, "%.*s%s", (int)(after + 3 - line), line, list);
+		return true;
+	}
+	if ((prefix(kind, "boss") || prefix(kind, "mon")) && after) {
+		char carries[1024] = "", loot[1536] = "", c_best[1024] = "", d_best[1536] = "";
+		const char *const have = strstr(after + 3, "carries ");
+		const char *const lose = strstr(after + 3, "rops ");
+
+		if (have) {
+			const char *const end = strstr(have, ". Drops ");
+
+			my_strcpy(carries, have + 8, MIN(sizeof(carries), end ? (size_t)(end - have - 8) + 1 : sizeof(carries)));
+		}
+		if (lose) my_strcpy(loot, lose + 5, sizeof(loot));
+		best_of(carries, c_best, sizeof(c_best));
+		best_of(loot, d_best, sizeof(d_best));
+		if (!c_best[0] && !d_best[0]) return false;
+		strnfmt(out, cap, "%.*s%s%s%s%s%s", (int)(after + 3 - line), line, c_best[0] ? "carries " : "", c_best,
+				c_best[0] && d_best[0] ? ". Drops " : (d_best[0] ? "drops " : ""), d_best, "");
+		return true;
+	}
+	return false;
+}
+
 /**
  * The catalog of one seed as text, without the legend: what the seed gives on levels 1 to max_depth, `visits` visits
  * each.  For the apps' seed page, which shows it before a game begins.  The caller frees the result; the game's own
  * seed is left as it was.
  */
-char *seed_summary(uint32_t seed, int max_depth, int visits)
+char *seed_summary(uint32_t seed, int max_depth, int visits, bool best_only)
 {
 	char path[1024];
 	const uint32_t game_seed = seed_game;
@@ -584,18 +689,30 @@ char *seed_summary(uint32_t seed, int max_depth, int visits)
 
 	ang_file *const f = file_open(path, MODE_READ, FTYPE_TEXT);
 	if (f) {
-		char line[2048];
+		char line[2048], heading[64] = "", shown[2048];
 		bool body = false;
 
 		while (file_getl(f, line, sizeof(line))) {
-			const size_t n = strlen(line) + 1;
+			const char *text = line;
 
 			if (!body) { body = prefix(line, "######## Seed"); continue; }
-			if (len + n + 1 > cap) { cap = (len + n + 1) * 2; out = mem_realloc(out, cap); }
-			memcpy(out + len, line, n - 1);
-			out[len + n - 1] = '\n';
-			len += n;
-			out[len] = '\0';
+			if (best_only) {
+				if (line[0] != ' ') { my_strcpy(heading, line, sizeof(heading)); continue; }
+				if (!best_line(line, shown, sizeof(shown))) continue;
+				text = shown;
+			}
+			for (int pass = 0; pass < 2; pass++) {
+				const char *const put = pass ? text : heading;
+				const size_t n = strlen(put) + 1;
+
+				if (!pass && !heading[0]) continue;
+				if (len + n + 1 > cap) { cap = (len + n + 1) * 2; out = mem_realloc(out, cap); }
+				memcpy(out + len, put, n - 1);
+				out[len + n - 1] = '\n';
+				len += n;
+				out[len] = '\0';
+				if (!pass) heading[0] = '\0';
+			}
 		}
 		file_close(f);
 	}

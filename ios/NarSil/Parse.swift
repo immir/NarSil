@@ -98,7 +98,7 @@ enum Parse {
             var page: SeedPage?
             if let head = ls.dropFirst(4).first(where: { $0.hasPrefix("#S\t") }) {
                 let f = head.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
-                page = SeedPage(show: f.count > 1 && f[1] == "1", depth: f.count > 2 ? Int(f[2]) ?? 6 : 6, visits: f.count > 3 ? Int(f[3]) ?? 2 : 2,
+                page = SeedPage(show: f.count > 1 && f[1] == "1", depth: f.count > 2 ? Int(f[2]) ?? 6 : 6, visits: f.count > 3 ? Int(f[3]) ?? 2 : 2, best: !(f.count > 4 && f[4] == "0"),
                                 summary: ls.dropFirst(4).filter { $0.hasPrefix("#T\t") }.map { String($0.dropFirst(3)) })
             }
             return .text(TextPrompt(title: try line(ls, 0), initial: ls.count > 1 ? ls[1] : "",

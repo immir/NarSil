@@ -415,24 +415,24 @@ static bool ask_text(const char *title, char *buf, size_t cap, bool random_allow
 /*
  * get_seed_command(): the dungeon's seed, a number (blank: a random one); only if the birth option is on, and not if one
  * was already given.  The prompt is a text prompt with a seed page after its four lines:
- *   #S \t summary shown (0/1) \t deepest level \t visits per level
+ *   #S \t summary shown (0/1) \t deepest level \t visits per level \t best finds only (0/1)
  *   #T \t a line of the seed's summary (what it holds on each level, from the seed catalog)
  * The app answers with the seed's text, or, to act on the page, "\t" + action + "\t" + seed + "\t" + shown + "\t" +
- * depth + "\t" + visits, where action is R (a random seed) or U (update the summary); anything else is the seed.
+ * depth + "\t" + visits + "\t" + best finds only (optional), where action is R (a random seed) or U (update the summary); anything else is the seed.
  */
 enum { SEED_SUMMARY_DEPTH = 6, SEED_SUMMARY_VISITS = 2, SEED_SUMMARY_MAX_DEPTH = 12, SEED_SUMMARY_MAX_VISITS = 5, SEED_SUMMARY_CAP = 40000 };
 
 static void seed_stage(void)
 {
 	char text[16] = "";
-	bool show = false;
+	bool show = false, best = true;
 	int depth = SEED_SUMMARY_DEPTH, visits = SEED_SUMMARY_VISITS;
 	char *summary = NULL;
 
 	if (seed_game_requested || !OPT(player, birth_choose_seed)) return;
 	for (;;) {
 		native_prompt_begin();
-		native_prompt_add("Dungeon seed (blank for a random one)\n%s\n%d\n1\n#S\t%d\t%d\t%d\n", text, (int)sizeof(text) - 1, show, depth, visits);
+		native_prompt_add("Dungeon seed (blank for a random one)\n%s\n%d\n1\n#S\t%d\t%d\t%d\t%d\n", text, (int)sizeof(text) - 1, show, depth, visits, best);
 		if (show && summary) {
 			const char *line = summary;
 
@@ -464,13 +464,14 @@ static void seed_stage(void)
 		char *field = answer + 3;
 		int n = 0;
 
-		for (char *f = field; f && n < 4; n++) {
+		for (char *f = field; f && n < 5; n++) {
 			char *const tab = strchr(f, '\t');
 			if (tab) *tab = '\0';
 			if (n == 0) my_strcpy(text, f, sizeof(text));
 			if (n == 1) show = f[0] == '1';
 			if (n == 2) depth = atoi(f);
 			if (n == 3) visits = atoi(f);
+			if (n == 4) best = f[0] != '0';
 			f = tab ? tab + 1 : NULL;
 		}
 		depth = MAX(1, MIN(depth, SEED_SUMMARY_MAX_DEPTH));
@@ -479,7 +480,7 @@ static void seed_stage(void)
 		string_free(summary);
 		summary = NULL;
 		if (!show) continue;
-		if (seed_parse(text, &seed) && seed) summary = seed_summary(seed, depth, visits);
+		if (seed_parse(text, &seed) && seed) summary = seed_summary(seed, depth, visits, best);
 		else summary = string_make("Give a seed (a number), or press Random, to see what it holds.");
 	}
 	string_free(summary);

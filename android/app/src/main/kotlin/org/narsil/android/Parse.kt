@@ -46,7 +46,7 @@ object Parse {
             N.PROMPT_TEXT -> {
                 val page = lines.drop(4).firstOrNull { it.startsWith("#S\t") }?.split('\t')
                 Prompt.Text(lines[0], lines.getOrElse(1) { "" }, lines.getOrNull(2)?.toIntOrNull() ?: 19, lines.getOrNull(3) == "1",
-                    page?.let { Prompt.SeedPage(it[1] == "1", it[2].toInt(), it[3].toInt(),
+                    page?.let { Prompt.SeedPage(it[1] == "1", it[2].toInt(), it[3].toInt(), it.getOrNull(4) != "0",
                         lines.drop(4).filter { l -> l.startsWith("#T\t") }.map { l -> l.substring(3) }) })
             }
             N.PROMPT_KNOWLEDGE -> {
