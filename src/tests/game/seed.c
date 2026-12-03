@@ -461,14 +461,14 @@ static int test_catalog_is_reproducible(void *state) {
 	ok;
 }
 
-/* A range of seeds is each seed's catalog in turn, under a heading of its own. */
+/* A range of seeds is each seed's catalog in turn, under a heading of its own, and what an earlier seed generated (its bosses, vaults, forges, the thrall) leaves nothing behind. */
 static int test_catalog_range(void *state) {
-	spoil_seeds("SeedRange", 5150, 5152, 6, 2);
+	spoil_seeds("SeedRange", 5150, 5157, 12, 3);
 	char *range = slurp("SeedRange");
 
-	require(strstr(range, "Seeds 5150 to 5152") != NULL);
-	for (uint32_t seed = 5150; seed <= 5152; seed++) {
-		spoil_seeds("SeedOne", seed, seed, 6, 2);
+	require(strstr(range, "Seeds 5150 to 5157") != NULL);
+	for (uint32_t seed = 5150; seed <= 5157; seed++) {
+		spoil_seeds("SeedOne", seed, seed, 12, 3);
 		char *one = slurp("SeedOne");
 		const char *levels = strstr(one, format("######## Seed %u\n", seed));
 

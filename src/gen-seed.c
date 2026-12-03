@@ -207,6 +207,8 @@ struct gen_baseline {
 	bool *artifact_created;
 	bool *vault_made;
 	uint8_t *unique_left;
+	uint8_t thrall_quest;
+	bool on_the_run, morgoth_slain, cursed, truce, escaped, force_forge;
 	uint8_t num_artefacts;
 	bool unique_forge_made;
 	uint16_t forge_drought, forge_count;
@@ -222,6 +224,13 @@ struct gen_baseline *gen_baseline_save(const struct player *p)
 	b->unique_left = mem_zalloc(z_info->r_max * sizeof(uint8_t));
 	for (int i = 0; i < z_info->a_max; i++) b->artifact_created[i] = aup_info[i].created;
 	memcpy(b->vault_made, p->vaults, z_info->v_max * sizeof(bool));
+	b->thrall_quest = p->thrall_quest;
+	b->on_the_run = p->on_the_run;
+	b->morgoth_slain = p->morgoth_slain;
+	b->cursed = p->cursed;
+	b->truce = p->truce;
+	b->escaped = p->escaped;
+	b->force_forge = p->upkeep->force_forge;
 	for (int i = 0; i < z_info->r_max; i++) b->unique_left[i] = r_info[i].max_num;
 	b->num_artefacts = p->num_artefacts;
 	b->unique_forge_made = p->unique_forge_made;
@@ -235,6 +244,13 @@ void gen_baseline_restore(struct player *p, const struct gen_baseline *b)
 {
 	for (int i = 0; i < z_info->a_max; i++) aup_info[i].created = b->artifact_created[i];
 	memcpy(p->vaults, b->vault_made, z_info->v_max * sizeof(bool));
+	p->thrall_quest = b->thrall_quest;
+	p->on_the_run = b->on_the_run;
+	p->morgoth_slain = b->morgoth_slain;
+	p->cursed = b->cursed;
+	p->truce = b->truce;
+	p->escaped = b->escaped;
+	p->upkeep->force_forge = b->force_forge;
 	for (int i = 0; i < z_info->r_max; i++) r_info[i].max_num = b->unique_left[i];
 	p->num_artefacts = b->num_artefacts;
 	p->unique_forge_made = b->unique_forge_made;

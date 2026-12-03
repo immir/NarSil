@@ -127,7 +127,8 @@ static void alloc_init_objects(void) {
 			table[kind_index].index = i;
 			table[kind_index].level = lev;
 			table[kind_index].prob1 = p;
-			table[kind_index].prob2 = p;
+			/* As get_obj_num_prep(NULL) leaves it: damaged kinds are only for the drops that name them */
+			table[kind_index].prob2 = kf_has(kind->kind_flags, KF_DAMAGED) ? 0 : p;
 			table[kind_index].prob3 = p;
 
 			/* Another entry complete for this locale */
