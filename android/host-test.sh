@@ -137,6 +137,18 @@ echo "$map_a" | grep -q '^map '
 [ "$map_a" != "$map_c" ]
 rm -rf "$work/data"
 
+echo "== the seed page: Random fills in a seed; with the summary ticked it lists what the seed holds, to the depth and visits asked"
+tab=$'\t'
+seedpage() { rm -rf "$work/data"; run "${choose_seed[@]}" @answer=0 @answer=0 @answer=0 @answer=0 @answer=2 @answer=2 @text= @prompt "@text=${tab}$1${tab}$2${tab}$3${tab}$4${tab}$5" @prompt "@text=${tab}$1${tab}$2${tab}$3${tab}$4${tab}$5" @text=424242 @answer=0 @answer=0 @esc 2>/dev/null; }
+out=$(seedpage U 424242 1 3 1)
+echo "$out" | grep -qP '^#S\t1\t3\t1$'
+[ "$(echo "$out" | grep -c '^#T')" -gt 0 ]
+out=$(seedpage U 424242 0 3 1)
+[ "$(echo "$out" | grep -c '^#T')" = 0 ]
+out=$(seedpage R "" 0 6 2)
+echo "$out" | grep -qP '^[0-9]{6,10}$'
+rm -rf "$work/data"
+
 echo "== fixed experience (Sil-Q's birth option): 50,000 to spend at birth, and descending adds none"
 fixed_opt=$((1000 + $(awk 'index($0, "OP(birth_fixed_exp,") == 1 {print n; exit} /^OP\(/ {n++}' "$root/src/list-options.h")))
 spend=(@act=23 @prompt @answer=-1)

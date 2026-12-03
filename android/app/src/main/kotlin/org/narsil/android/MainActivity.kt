@@ -318,7 +318,7 @@ class MainActivity : ComponentActivity() {
             is GameState.Prompt.Skills -> SkillsSheet(prompt, answer)
             is GameState.Prompt.Abilities -> AbilitiesSheet(prompt, answer)
             is GameState.Prompt.Smith -> SmithSheet(prompt, answer)
-            is GameState.Prompt.Text -> TextPrompt(prompt) { answer(-1) }
+            is GameState.Prompt.Text -> if (prompt.seed != null) SeedPrompt(prompt, prompt.seed) { answer(-1) } else TextPrompt(prompt) { answer(-1) }
             is GameState.Prompt.Quantity -> QuantityDialog(prompt, answer)
             is GameState.Prompt.Options -> OptionsScreen(prompt, answer, onAppSettings = { showOptions = true }.takeIf { LocalInPanel.current })
             is GameState.Prompt.Character -> {

@@ -95,8 +95,14 @@ enum Parse {
                     SmithOption(index: i, state: try int(f, 1), label: str(f, 2), detail: str(f, 3))
                 }))
         case NB.PROMPT_TEXT:
+            var page: SeedPage?
+            if let head = ls.dropFirst(4).first(where: { $0.hasPrefix("#S\t") }) {
+                let f = head.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+                page = SeedPage(show: f.count > 1 && f[1] == "1", depth: f.count > 2 ? Int(f[2]) ?? 6 : 6, visits: f.count > 3 ? Int(f[3]) ?? 2 : 2,
+                                summary: ls.dropFirst(4).filter { $0.hasPrefix("#T\t") }.map { String($0.dropFirst(3)) })
+            }
             return .text(TextPrompt(title: try line(ls, 0), initial: ls.count > 1 ? ls[1] : "",
-                                    maxBytes: ls.count > 2 ? (Int(ls[2]) ?? 19) : 19, random: ls.count > 3 && ls[3] == "1"))
+                                    maxBytes: ls.count > 2 ? (Int(ls[2]) ?? 19) : 19, random: ls.count > 3 && ls[3] == "1", seed: page))
         case NB.PROMPT_KNOWLEDGE:
             let head = fields(try line(ls, 0))
             var n = 0

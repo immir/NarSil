@@ -116,7 +116,12 @@ struct KnowledgePrompt: Equatable {
 /// How many (e.g. of a stack to drop): 0...max, starting at `initial`.
 struct QuantityPrompt: Equatable { let title: String; let max: Int, initial: Int }
 struct OptionsPrompt: Equatable { let page: String, title: String; let rows: [OptionRow] }
-struct TextPrompt: Equatable { let title: String, initial: String; let maxBytes: Int; let random: Bool }
+struct TextPrompt: Equatable {
+    let title: String, initial: String; let maxBytes: Int; let random: Bool
+    var seed: SeedPage? = nil
+}
+/// The seed prompt's page: whether the summary is shown, how far it reaches, and its lines.
+struct SeedPage: Equatable { let show: Bool; let depth: Int, visits: Int; let summary: [String] }
 struct ScreenPrompt: Equatable {
     let stage: String, title: String
     let paragraphs: [String]

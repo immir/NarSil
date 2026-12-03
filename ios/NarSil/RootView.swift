@@ -309,7 +309,7 @@ struct RootView: View {
         case .check(let q)?: CheckDialog(question: q, answer: Native.answer)
         case .choice(let p)?: ChoiceSheet(prompt: p, answer: Native.answer)
         case .quantity(let p)?: QuantityDialog(prompt: p, answer: Native.answer)
-        case .text(let p)?: TextPromptView(prompt: p, answer: Native.answer)
+        case .text(let p)?: if let page = p.seed { SeedPromptView(prompt: p, page: page, answer: Native.answer) } else { TextPromptView(prompt: p, answer: Native.answer) }
         /* Asked outside the panel (spending experience at birth, an ability confirmation): a sheet. */
         case .skills(let p)? where game.panelTab < 0:
             BottomSheet(maxHeight: 640, cancel: {}) { SkillsView(prompt: p, answer: Native.answer) }

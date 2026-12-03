@@ -81,6 +81,9 @@ artefact that exists.  The catalog takes each unique as killed where it is first
 it is listed there, with what it carries and drops, and is gone from the levels after, whose items then include
 nothing it dropped twice.  A character who leaves a boss alive, or kills others first, gets other later levels.
 
+The apps show the same summary on the seed page when you start a game with "Choose the dungeon's seed" on: press Random,
+tick "Show what this seed holds", and choose how deep to look and how many visits to each level.
+
 For NarSil-Q, use the launcher, which sets up NarSil-Q's data first::
 
     tools/narsil-q.sh -mspoil -- -l catalog.txt -S 424242 -D 12
@@ -92,6 +95,9 @@ Ready-made lists
 
     narsil-seeds-1-100.txt  ...  narsil-seeds-901-1000.txt
     narsil-q-seeds-1-100.txt  ...  narsil-q-seeds-901-1000.txt
+
+``narsil-q-interesting-seeds.txt`` has the 200 best of seeds 1001 to 50000 for NarSil-Q (the top 25 for each style of play,
+scored by the artefacts and good ego items a seed holds, early finds counting more), with an index by style.
 
 Search them for what you want (``Doriath``, ``Iron Crown``, ``forge``, a unique's name) and play that seed.
 Each file's first line names the game and version it was made with, and it only holds for that one.  If the

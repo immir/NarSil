@@ -46,11 +46,19 @@ static struct {
 /**
  * Settle the game's seed at birth: the one asked for, or a random nonzero one.
  */
+uint32_t seed_random(void)
+{
+	uint32_t seed = 0;
+
+	while (!seed) seed = (Rand_div(0x10000) << 16) | Rand_div(0x10000);
+	return seed;
+}
+
 void seed_game_choose(void)
 {
 	uint32_t seed = seed_game_requested;
 
-	while (!seed) seed = (Rand_div(0x10000) << 16) | Rand_div(0x10000);
+	if (!seed) seed = seed_random();
 	seed_game = seed;
 	seed_game_requested = 0;
 }

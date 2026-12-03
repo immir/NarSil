@@ -558,3 +558,47 @@ void spoil_seeds(const char *fname, uint32_t first_seed, uint32_t last_seed, int
 	gen_baseline_free(baseline);
 	mem_free(sites);
 }
+
+/**
+ * The catalog of one seed as text, without the legend: what the seed gives on levels 1 to max_depth, `visits` visits
+ * each.  For the apps' seed page, which shows it before a game begins.  The caller frees the result; the game's own
+ * seed is left as it was.
+ */
+char *seed_summary(uint32_t seed, int max_depth, int visits)
+{
+	char path[1024];
+	const uint32_t game_seed = seed_game;
+	size_t len = 0, cap = 4096;
+	char *out = mem_zalloc(cap);
+
+	/* Every flavour is named for the listing, and the game's own knowledge is put back after */
+	bool *const aware = mem_zalloc((size_t)z_info->k_max * sizeof(bool));
+
+	for (int i = 0; i < z_info->k_max; i++) aware[i] = k_info[i].aware;
+	flavor_set_all_aware();
+	path_build(path, sizeof(path), ANGBAND_DIR_USER, "seed-summary.tmp");
+	spoil_seeds(path, seed, seed, max_depth, visits);
+	for (int i = 0; i < z_info->k_max; i++) k_info[i].aware = aware[i];
+	mem_free(aware);
+	seed_game = game_seed;
+
+	ang_file *const f = file_open(path, MODE_READ, FTYPE_TEXT);
+	if (f) {
+		char line[2048];
+		bool body = false;
+
+		while (file_getl(f, line, sizeof(line))) {
+			const size_t n = strlen(line) + 1;
+
+			if (!body) { body = prefix(line, "######## Seed"); continue; }
+			if (len + n + 1 > cap) { cap = (len + n + 1) * 2; out = mem_realloc(out, cap); }
+			memcpy(out + len, line, n - 1);
+			out[len + n - 1] = '\n';
+			len += n;
+			out[len] = '\0';
+		}
+		file_close(f);
+	}
+	file_delete(path);
+	return out;
+}

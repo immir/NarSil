@@ -43,8 +43,12 @@ object Parse {
                     of("#D").map { it.getOrElse(1) { "" } },
                     of("#O").mapIndexed { i, f -> SmithOption(i, f[1].toInt(), f[2], f.getOrElse(3) { "" }) })
             }
-            N.PROMPT_TEXT -> Prompt.Text(lines[0], lines.getOrElse(1) { "" }, lines.getOrNull(2)?.toIntOrNull() ?: 19,
-                                         lines.getOrNull(3) == "1")
+            N.PROMPT_TEXT -> {
+                val page = lines.drop(4).firstOrNull { it.startsWith("#S\t") }?.split('\t')
+                Prompt.Text(lines[0], lines.getOrElse(1) { "" }, lines.getOrNull(2)?.toIntOrNull() ?: 19, lines.getOrNull(3) == "1",
+                    page?.let { Prompt.SeedPage(it[1] == "1", it[2].toInt(), it[3].toInt(),
+                        lines.drop(4).filter { l -> l.startsWith("#T\t") }.map { l -> l.substring(3) }) })
+            }
             N.PROMPT_KNOWLEDGE -> {
                 val head = lines[0].split('\t')
                 var n = 0

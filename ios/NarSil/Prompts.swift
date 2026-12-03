@@ -139,6 +139,74 @@ struct TextPromptView: View {
     }
 }
 
+/// The dungeon seed (a text prompt with a seed page): type one or press Random; tick the box to see what the seed holds
+/// (the seed catalog, made on the spot), down to a chosen depth and number of visits to each level.  The game remakes
+/// the prompt after every action, so the only state kept here is the text being edited.
+struct SeedPromptView: View {
+    let prompt: TextPrompt
+    let page: SeedPage
+    let answer: (Int) -> Void
+    @State private var text = ""
+
+    private func act(_ action: String, show: Bool? = nil, depth: Int? = nil, visits: Int? = nil) {
+        let t = text.trimmingCharacters(in: .whitespaces)
+        Native.answerText("\t\(action)\t\(t)\t\((show ?? page.show) ? 1 : 0)\t\(depth ?? page.depth)\t\(visits ?? page.visits)")
+    }
+
+    private func stepper(_ label: String, _ value: String, down: Bool, up: Bool, _ minus: @escaping () -> Void, _ plus: @escaping () -> Void) -> some View {
+        HStack {
+            Text(label).foregroundColor(.white)
+            Spacer()
+            Button("\u{2212}", action: minus).disabled(!down)
+            Text(value).foregroundColor(.white).frame(minWidth: 52)
+            Button("+", action: plus).disabled(!up)
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.6).ignoresSafeArea().onTapGesture { answer(-1) }
+            VStack(spacing: 12) {
+                Text(prompt.title).scaledFont(17, weight: .semibold).foregroundColor(.white)
+                TextField("", text: $text)
+                    .keyboardType(.numberPad)
+                    .textFieldStyle(.roundedBorder)
+                    .onChange(of: text) { t in
+                        let digits = String(t.filter(\.isNumber).prefix(prompt.maxBytes))
+                        if digits != t { text = digits }
+                    }
+                HStack {
+                    Toggle("Show what this seed holds", isOn: Binding(get: { page.show }, set: { act("U", show: $0) }))
+                        .foregroundColor(.white)
+                    if page.show { Button("Update") { act("U") } }
+                }
+                if page.show {
+                    stepper("Deepest level", "\(page.depth * 50) ft", down: page.depth > 1, up: page.depth < 12,
+                            { act("U", depth: page.depth - 1) }, { act("U", depth: page.depth + 1) })
+                    stepper("Visits to each level", "\(page.visits)", down: page.visits > 1, up: page.visits < 5,
+                            { act("U", visits: page.visits - 1) }, { act("U", visits: page.visits + 1) })
+                    ScrollView {
+                        Text(page.summary.isEmpty ? "Nothing notable." : page.summary.joined(separator: "\n"))
+                            .font(.system(size: 11, design: .monospaced)).foregroundColor(Palette.body)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(maxHeight: 280)
+                }
+                HStack {
+                    Button("Random") { act("R") }
+                    Button("Cancel") { answer(-1) }
+                    Spacer()
+                    Button("OK") { Native.answerText(text.trimmingCharacters(in: .whitespaces)) }.buttonStyle(GoldButtonStyle())
+                }
+            }
+            .padding(20).cardSurface(Palette.sheet, radius: 16).padding(24)
+        }
+        .preferredColorScheme(.dark)
+        .onAppear { text = prompt.initial }
+        .onChange(of: prompt.initial) { text = $0 }
+    }
+}
+
 private let sectionTitles = [0: "Inventory", 1: "Equipment", 2: "On the floor", 3: "Throwing"]
 /// Display order: throwables first when offered (they are what the command wants).
 private let sectionOrder = [3, 0, 1, 2]
