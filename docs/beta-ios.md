@@ -58,6 +58,11 @@ is on. See its settings.
   buzzes.
 - **Lists:** tighter rows in the pack and other item lists.
 - **NarSil-Q:** correct plurals ("wolves", not "wolfs").
+- **Seeds (birth option):** a seed fixes the levels and items of a game, so you can find and share good ones. Seeds are
+  three bytes, typed and shown in hex (for example `00141E`). The seed page comes before the stats: Random picks one,
+  and ticking Show lists what the seed holds (depth, visits and an "only the best finds" filter sit under Options).
+  Lists of promising seeds are in `docs/seed-lists/`, and `docs/seeds.rst` explains them.
+- **Skip -more- prompts** (Options) now takes effect at once, wherever the game is waiting.
 
 ## New in 0.4
 
