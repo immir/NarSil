@@ -266,7 +266,7 @@ class MainActivity : ComponentActivity() {
                     onDispose { release() }
                 }
                 OptionsSheet(settings, state.gamePalette, autoMore = state.status.autoMore,
-                             autoMoreEnabled = state.atPrompt && state.prompt == null, onAutoMore = NarSilNative::nativeSetAutoMore,
+                             autoMoreEnabled = true, onAutoMore = NarSilNative::nativeSetAutoMore,
                              onGameOptions = { NarSilNative.nativeRequestAction(NarSilNative.ACT_OPTIONS) },
                              onExportSave = ::exportSave, onImportSave = { importSave.launch(arrayOf("*/*")) },
                              onSendLogs = { scope.launch { Share.file(this@MainActivity, Share.bugReport(applicationContext), "application/zip", "Send logs") } }) {

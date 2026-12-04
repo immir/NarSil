@@ -89,7 +89,7 @@ enum UiText {
     static let swipeHint = "Pan drags the map with one finger, as two fingers always do; Step takes one step that way; Run runs. Aiming and \"Which way?\" take a swipe in every mode."
     static let autoMore = "Skip -more- prompts"
     static let autoMoreHint = "Messages are not held for a tap to continue; the message log keeps all of them. This is the game's own \"Automatically clear -more- prompts\" option, saved with the character."
-    static let autoMoreLockedHint = "Change it from the map, or in Game options → User interface."
+    static let autoMoreLockedHint = "Change it in Game options → User interface."
     static let itemDetails = "Item details in the pack"
     static let itemDetailsHint = "Says what an ego item gives in general, and what each ability an item grants does, when you open it in the pack."
     static let traceUsage = "Record usage trace"

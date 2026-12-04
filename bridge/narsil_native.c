@@ -1040,7 +1040,7 @@ bool native_service(bool at_prompt)
 	}
 	if (r.kind == REQ_LOOK_LIST) { look_list(r.run); publish_info(); return false; }
 	if (r.kind == REQ_AUTO_MORE) {
-		OPT(player, auto_more) = r.run;
+		if (player) OPT(player, auto_more) = r.run;
 		native_publish(at_prompt);
 		return false;
 	}
