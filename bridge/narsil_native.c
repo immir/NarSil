@@ -123,6 +123,7 @@ static struct {
 	size_t path_pairs;
 	uint64_t path_gen;
 	request pending;
+	int auto_more_req;  /* -1: none; else the wanted setting.  Its own slot, so another request cannot overwrite it */
 	char messages[NB_MESSAGES_CAP];
 	uint64_t messages_gen;
 	char info[INFO_CAP];
@@ -134,7 +135,7 @@ static struct {
 	int quick_n;
 	char quick[NB_QUICK_MAX * 96];     /* nb_quick_slots() */
 	int anim_frames;                   /* frames built with an animation laid over the map, for the tests */
-} shared = { .lock = PTHREAD_MUTEX_INITIALIZER };
+} shared = { .lock = PTHREAD_MUTEX_INITIALIZER, .auto_more_req = -1 };
 
 /* ------------------------------------------------------------------------
  * Map snapshot (game thread)
@@ -740,7 +741,7 @@ static void preview_path(struct loc target)
 bool native_has_request(void)
 {
 	pthread_mutex_lock(&shared.lock);
-	const bool any = shared.pending.kind != REQ_NONE;
+	const bool any = shared.pending.kind != REQ_NONE || shared.auto_more_req >= 0;
 	pthread_mutex_unlock(&shared.lock);
 	return any;
 }
@@ -1018,6 +1019,18 @@ static void character_sheet(void)
 	}
 }
 
+/* Applies the UI's wish for "Skip -more- prompts", if one is waiting.  Game thread; also called by a prompt's wait. */
+void native_service_auto_more(bool at_prompt)
+{
+	pthread_mutex_lock(&shared.lock);
+	const int wanted = shared.auto_more_req;
+	shared.auto_more_req = -1;
+	pthread_mutex_unlock(&shared.lock);
+	if (wanted < 0 || !player) return;
+	OPT(player, auto_more) = wanted != 0;
+	native_publish(at_prompt);
+}
+
 bool native_service(bool at_prompt)
 {
 	pthread_mutex_lock(&shared.lock);
@@ -1025,6 +1038,7 @@ bool native_service(bool at_prompt)
 	shared.pending.kind = REQ_NONE;
 	pthread_mutex_unlock(&shared.lock);
 
+	native_service_auto_more(at_prompt);
 	if (!map_visible()) return false;
 	if (r.kind == REQ_INSPECT) { inspect(r.grid); publish_info(); return false; }
 	if (r.kind == REQ_TARGET) {
@@ -1039,11 +1053,6 @@ bool native_service(bool at_prompt)
 		return false;
 	}
 	if (r.kind == REQ_LOOK_LIST) { look_list(r.run); publish_info(); return false; }
-	if (r.kind == REQ_AUTO_MORE) {
-		if (player) OPT(player, auto_more) = r.run;
-		native_publish(at_prompt);
-		return false;
-	}
 	if (r.kind == REQ_TEST_CHEST && at_prompt && r.dir == 3) {
 		/* A short sword of Hador's House, known, into the pack with its "You have" message. */
 		struct object *sword = object_new(); /* mutable: inven_carry() takes the pointer */
@@ -1808,7 +1817,11 @@ void nb_request_target(int x, int y)
 
 void nb_set_auto_more(bool on)
 {
-	post((request){ .kind = REQ_AUTO_MORE, .run = on });
+	pthread_mutex_lock(&shared.lock);
+	shared.auto_more_req = on;
+	pthread_mutex_unlock(&shared.lock);
+	bridge_wake_game();
+	native_prompt_wake();
 }
 
 void nb_request_look_list(void)

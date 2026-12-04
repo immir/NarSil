@@ -155,6 +155,7 @@ bool native_has_request(void);
  * arrive away from the prompt are dropped: they were aimed at a stale screen.
  */
 bool native_service(bool at_prompt);
+void native_service_auto_more(bool at_prompt);
 
 /* After textui_get_cmd returns: queue the stashed command, if any. */
 void native_run_stashed(void);

@@ -139,6 +139,7 @@ static int32_t ask(enum nb_prompt_kind kind)
 		/* Woken by nb_request_save() (native_prompt_wake). */
 		pthread_mutex_unlock(&shared.lock);
 		bridge_service_save();
+		native_service_auto_more(false);
 		pthread_mutex_lock(&shared.lock);
 	}
 	const int32_t answer = shared.answer;
