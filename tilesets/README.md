@@ -57,7 +57,7 @@ re-using one.
 ## How the apps draw
 
 - **Map tiles** come from `bridge/narsil_tiles.c`: the bridge swaps in the tile table only while building the map
-  and hands the app a (row, col) per grid.  The bridge also flags rage; the app tints those tiles.
+  and hands the app a (row, col) per grid.  Enraged monsters have their own `monster-rage` entries in the prf (rows 15-16 of the sheet), and the bridge also flags rage so the app can tint a tile.
 - **Android**: `android/.../Tilesets.kt` lists sets by scanning `<lib>/tiles/*/` for a PNG/WebP; `MapView.kt`
   draws them.  **iOS**: `ios/NarSil/MapView.swift` (still reads only MicroChasm).
 - The player picks a set in Options -> Tiles.
