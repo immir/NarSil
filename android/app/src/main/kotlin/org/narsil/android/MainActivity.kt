@@ -433,8 +433,8 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                     )
                     AndroidView(
-                        factory = { ctx -> MapView(ctx, state, router, { settings.swipeMode }, { settings.tiles }, { settings.dpad != Settings.DPAD_OFF }).also { mapView = it } },
-                        update = { it.visibility = if (state.mapMode) View.VISIBLE else View.GONE },
+                        factory = { ctx -> MapView(ctx, state, router, { settings.swipeMode }, { settings.tiles }, { settings.tileset }, { settings.dpad != Settings.DPAD_OFF }).also { mapView = it } },
+                        update = { it.visibility = if (state.mapMode) View.VISIBLE else View.GONE; if (settings.tiles) it.invalidate() },
                         modifier = Modifier.fillMaxSize(),
                     )
                     (state.prompt as? GameState.Prompt.Aim)?.let { aim ->

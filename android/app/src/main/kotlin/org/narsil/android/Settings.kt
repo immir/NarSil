@@ -72,6 +72,7 @@ class Settings(context: Context) {
     private val scum = mutableStateOf(prefs.getBoolean("scumming", false))
     private val edge = mutableStateOf(prefs.getBoolean("edgeSwipePanel", false))
     private val tile = mutableStateOf(prefs.getBoolean("tiles", false))
+    private val tileChoice = mutableStateOf(prefs.getString("tileset", Tilesets.DEFAULT) ?: Tilesets.DEFAULT)
     private val topTabs = mutableStateOf(prefs.getBoolean("tabsOnTop", false))
     private val details = mutableStateOf(prefs.getBoolean("itemDetails", false))
     private val buzz = mutableStateOf(prefs.getBoolean("lowHealthBuzz", true))
@@ -156,6 +157,8 @@ class Settings(context: Context) {
     /** MicroChasm tiles on the map (the game is told by NarSilNative.nativeSetTiles). */
     /** The panel's tabs always across the top of the screen (experimental). */
     var tabsOnTop: Boolean get() = topTabs.value; set(v) { topTabs.value = v; prefs.edit().putBoolean("tabsOnTop", v).apply() }
+    /** Which tile set the map draws (an id from [Tilesets.available]). */
+    var tileset: String get() = tileChoice.value; set(v) { tileChoice.value = v; prefs.edit().putString("tileset", v).apply() }
     var tiles: Boolean get() = tile.value; set(v) { tile.value = v; prefs.edit().putBoolean("tiles", v).apply(); NarSilNative.nativeSetTiles(v) }
 
     /** Extra item description lines: what an ego item gives, and what its abilities do (the game is told by nativeSetItemDetails). */
@@ -197,6 +200,8 @@ fun TextScale(scale: Float, content: @Composable () -> Unit) {
 @Composable
 fun OptionsSheet(settings: Settings, gamePalette: IntArray, autoMore: Boolean, autoMoreEnabled: Boolean, onAutoMore: (Boolean) -> Unit, onGameOptions: () -> Unit, onExportSave: () -> Unit, onImportSave: () -> Unit,
                  onSendLogs: () -> Unit, onDismiss: () -> Unit) {
+    val appContext = androidx.compose.ui.platform.LocalContext.current
+    val tilesetList = remember { Tilesets.available(appContext) }
     Box(
         Modifier.fillMaxSize().background(Color(0x99000000))
             .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
@@ -243,6 +248,15 @@ fun OptionsSheet(settings: Settings, gamePalette: IntArray, autoMore: Boolean, a
                         Hint(UiText.TILES_HINT)
                     }
                     Switch(settings.tiles, { settings.tiles = it })
+                }
+                val tilesets = tilesetList
+                if (settings.tiles && tilesets.size > 1) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        tilesets.forEach { set ->
+                            FilterChip(selected = settings.tileset == set.id || (tilesets.none { it.id == settings.tileset } && set === tilesets.first()),
+                                       onClick = { settings.tileset = set.id }, label = { Text(set.name) })
+                        }
+                    }
                 }
                 Label(UiText.DPAD)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -33,28 +33,33 @@ import org.narsil.android.NarSilNative as N
  */
 @SuppressLint("ViewConstructor")
 class MapView(context: Context, private val state: GameState, private val router: KeyRouter,
-              private val swipeMode: () -> Int, private val tiles: () -> Boolean,
+              private val swipeMode: () -> Int, private val tiles: () -> Boolean, private val tileset: () -> String,
               private val padShown: () -> Boolean) : View(context) {
     init { contentDescription = "Dungeon map. Tap a square to preview the path, tap it again to walk there. Long-press to describe what is there." }
     private val painter = GlyphPainter(context, state::colour)
-    /** MicroChasm's 16x16 tile sheet (lib/tiles/microchasm; NarSil-Q's overlay has Sil-Q's), drawn unsmoothed. */
-    private val tileSheet: Bitmap? = runCatching {
-        val lib = if (GameLauncher.game(context) == GameLauncher.Game.SILQ) "lib-silq" else "lib"
-        context.assets.open("$lib/tiles/microchasm/16x16.png").use { BitmapFactory.decodeStream(it) }
-    }.getOrNull()
+    /** The chosen tile set's sheet (see Tilesets), reloaded when the choice changes; drawn unsmoothed at 16 pixels, smoothed above. */
+    private var sheetId = ""
+    private var tileSheet: Bitmap? = null
     /** The sheet tinted as Sil-Q tints it while the player rages: each pixel's luma becomes (1, 0.3, 0.3) of it. */
-    private val rageSheet: Bitmap? by lazy {
-        tileSheet?.let { src ->
+    private var rageSheet: Bitmap? = null
+    private fun refreshSheet() {
+        val id = tileset()
+        if (id == sheetId) return
+        sheetId = id
+        val src = Tilesets.load(context, id)
+        tileSheet = src
+        tilePaint.isFilterBitmap = src != null && src.width / Tilesets.COLS > 16
+        rageSheet = src?.let {
             val luma = floatArrayOf(0.299f, 0.587f, 0.114f, 0f, 0f)
             val dim = luma.map { it * 0.3f }.toFloatArray()
             val tint = Paint().apply { colorFilter = ColorMatrixColorFilter(ColorMatrix(luma + dim + dim + floatArrayOf(0f, 0f, 0f, 1f, 0f))) }
-            Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888).also { Canvas(it).drawBitmap(src, 0f, 0f, tint) }
+            Bitmap.createBitmap(it.width, it.height, Bitmap.Config.ARGB_8888).also { out -> Canvas(out).drawBitmap(it, 0f, 0f, tint) }
         }
     }
     private val tilePaint = Paint().apply { isFilterBitmap = false }
     private val tileSrc = Rect()
     private val tileDst = RectF()
-    private val tilesOn get() = tiles() && tileSheet != null
+    private val tilesOn get() = tiles().also { if (it) refreshSheet() } && tileSheet != null
     /* Tiles are square; glyph cells are as wide as the widest glyph. */
     private val cellW get() = if (tilesOn) painter.cellH else painter.cellW
     private val cellH get() = painter.cellH
@@ -246,7 +251,8 @@ class MapView(context: Context, private val state: GameState, private val router
         if (t < 0) return
         val col = t and 0xFF
         val row = t shr 8
-        tileSrc.set(col * TILE_PX, row * TILE_PX, (col + 1) * TILE_PX, (row + 1) * TILE_PX)
+        val px = sheet.width / Tilesets.COLS
+        tileSrc.set(col * px, row * px, (col + 1) * px, (row + 1) * px)
         canvas.drawBitmap(sheet, tileSrc, tileDst, tilePaint)
     }
 
@@ -414,7 +420,6 @@ class MapView(context: Context, private val state: GameState, private val router
     private companion object {
         const val FLASH_MS = 180L
         const val DEFAULT_CELL_DP = 22f
-        const val TILE_PX = 16
         const val MIN_CELL_DP = 8f
         const val MAX_CELL_DP = 64f
     }
