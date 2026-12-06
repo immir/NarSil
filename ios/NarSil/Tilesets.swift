@@ -10,7 +10,7 @@ enum Tilesets {
     }
 
     private static let names = ["microchasm": "MicroChasm", "narsil": "NarSil flat",
-                                "iron-and-ash": "Iron and Ash", "elven-manuscript": "Elven Manuscript"]
+                                "iron-and-ash": "Iron and Ash", "elven-manuscript": "Elven Manuscript", "painted-legend": "Painted Legend"]
     static var available: [Set] {
         let root = GameLauncher.libDir.appendingPathComponent("tiles")
         let folders = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []

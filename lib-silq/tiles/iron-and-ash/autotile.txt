@@ -1,0 +1,8 @@
+chasm:void:17:10:2
+chasm:edge:17:12
+chasm:corner:17:13
+chasm:nub:17:14
+chasm:peninsula:17:15
+chasm:corridor:17:16
+chasm:pit:17:17
+chasm:deep:17:18

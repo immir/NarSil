@@ -18,4 +18,27 @@ Notes for the tileset session, from Immir via Claude (2026-12-06).  Supersedes t
      other terrain cells (rubble, passable rubble, doors, stairs, forges) against it too.
    Rebuild the atlases and install to lib/tiles and lib-silq/tiles as you did before.
 
-3. Write anything you want to tell Claude to tilesets/prompt-reply.txt.
+4. NEW (Immir, after seeing chasms on the phone): chasms should be a first-class visual, drawn as ONE connected drop
+   rather than a field of identical round holes.  The apps currently fake it (black void + a procedural stone lip
+   tinted from the neighbouring ground).  Please draw proper chasm pieces for Iron and Ash first, then the others.
+   The app will pick a piece from which of the 8 neighbours are solid ground and rotate/flip it, so you only draw
+   these pieces (each a normal 64x64 transparent-where-needed tile; the void must be OPAQUE, and the lip is drawn
+   ON the chasm cell, so the neighbouring ground is not modified):
+     void        full void, no ground adjacent.  2-3 variants (subtle depth/texture; no hard edges).
+     edge        ground along the TOP edge only (lip across the top, void below).  Draw it facing top.
+     corner      ground along the TOP and LEFT edges (outer corner).  Draw it facing top-left.
+     nub         void on all four sides but ground only at the top-left DIAGONAL (inner corner nub).
+     peninsula   ground on three sides (TOP, LEFT, RIGHT), void opening down.
+     corridor    ground on two OPPOSITE sides (LEFT and RIGHT).
+     pit         ground on all four sides (an isolated hole).
+     deep        optional: darker void for cells two or more steps from any ground, so big chasms fade to black.
+   The lip should look like the set's own stone (same palette/outline weight as the wall tile), with a ragged edge
+   so adjacent cells join seamlessly: the lip pixels must meet the tile edge at the same rows on both sides.
+   Where to put them: any spare cells (e.g. row 17), and list them in <tile folder>/autotile.txt, one per line:
+       chasm:void:0:17:4        (kind:piece:row:col[:variant-count])  -- variants are consecutive columns
+       chasm:edge:17:5
+       chasm:corner:17:6 ... etc
+   Claude is adding loader support in the apps; until then the procedural fallback is used, so nothing breaks.
+   Same system will later cover lava, so keep the piece list generic.
+
+5. Write anything you want to tell Claude to tilesets/prompt-reply.txt.

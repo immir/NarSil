@@ -9,7 +9,7 @@ python3 "$here/../bridge/gen-swift-constants.py" "$here/NarSil/NBConstants.swift
 rm -rf "$dest"; mkdir -p "$dest/tiles"
 for d in gamedata customize help screens; do cp -R "$src/$d" "$dest/$d"; done
 cp "$src/tiles/list.txt" "$dest/tiles/"; cp -R "$src/tiles/microchasm" "$dest/tiles/"
-for set in iron-and-ash elven-manuscript; do
+for set in iron-and-ash elven-manuscript painted-legend; do
     if [ -d "$src/tiles/$set" ]; then cp -R "$src/tiles/$set" "$dest/tiles/"; fi
 done
 find "$dest" -name Makefile -delete

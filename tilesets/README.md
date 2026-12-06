@@ -8,6 +8,7 @@ Graphical tile sets for the NarSil apps (Android and iOS).  One folder per set; 
 | `narsil-flat/` | Our flat vector set, drawn by `tools/gen-tiles.py`.  Work in progress. | 64 px |
 | `iron-and-ash/` | Dark stone, iron and ember pixel art. | 64 px |
 | `elven-manuscript/` | Illuminated elven manuscript pixel art. | 64 px |
+| `painted-legend/` | Ink-and-watercolor storybook art, with flat wall textures. | 64 px |
 
 `microchasm/` also holds `graf-mcm.prf` (the mapping, below) and `flvr-mcm.prf` (ring/potion/etc. flavours).
 These are copies for reference and design work; the game reads the sets from `lib-silq/tiles/` (NarSil-Q) and
@@ -70,8 +71,8 @@ re-using one.
 1. Put the sheet in `lib-silq/tiles/<id>/` (NarSil-Q) and/or `lib/tiles/<id>/` (NarSil).  `<id>` is the folder
    name; give it a display name in `Tilesets.kt` (`NAMES`).
 2. Rebuild: `android/gradlew assembleRelease` (Android bundles `tiles/**` from `lib-silq`; the base `lib`
-   bundles MicroChasm and the two named sets; extend `syncGameData` for other sets).
-3. iOS: `ios/xtool-prepare.sh` and `ios/project.yml` bundle MicroChasm and the two named sets.
+   bundles MicroChasm and the three named sets; extend `syncGameData` for other sets).
+3. iOS: `ios/xtool-prepare.sh` and `ios/project.yml` bundle MicroChasm and the three named sets.
 
 ## narsil-flat
 
@@ -111,3 +112,21 @@ installed styles pass this check for both games. `draw-symbols.py` generates the
 small pixel-art numbers and projectile symbols in `sprites64/`.
 NarSil's MicroChasm sheet has 17 rows; the generated atlases have 18 for both
 games.
+
+## Painted Legend
+
+`painted-legend/` follows the same 64×64 sheet and override format as the two
+sets above. It uses edge-to-edge, flat wall textures so the same wall cell can
+be repeated on any side of a room; doors and stairs retain some depth cues.
+The initial design studies are in `tolkien/`. To rebuild a finished atlas, use
+`build-atlas.py painted-legend narsil ... --complete` or select `silq` for the
+Sil-Q mappings and artwork overrides.
+
+## Autotiles (chasms, planned)
+
+Terrain whose look depends on its neighbours (chasm first, lava later) can supply connecting pieces. A tile folder
+may contain `autotile.txt` with lines `kind:piece:row:col[:variants]`; for `chasm` the pieces are `void`, `edge`,
+`corner`, `nub`, `peninsula`, `corridor`, `pit` and optionally `deep`. Pieces are drawn in one orientation (see
+`prompt` for which) and the app rotates or flips them from the 8-neighbour mask. Without the file the apps draw a
+procedural chasm (black void and a stone lip coloured from the neighbouring ground tile). The bridge already flags
+chasm cells (`NB_TILE_CHASM`); the loader and mask code are the next step in `MapView`.

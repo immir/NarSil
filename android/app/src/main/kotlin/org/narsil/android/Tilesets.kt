@@ -13,7 +13,7 @@ object Tilesets {
     const val COLS = 32
     const val DEFAULT = "microchasm"
     private val NAMES = mapOf("microchasm" to "MicroChasm", "narsil" to "NarSil flat",
-        "iron-and-ash" to "Iron and Ash", "elven-manuscript" to "Elven Manuscript")
+        "iron-and-ash" to "Iron and Ash", "elven-manuscript" to "Elven Manuscript", "painted-legend" to "Painted Legend")
     private val SHEET = Regex("""(?i).+\.(png|webp)""")
 
     data class Set(val id: String, val name: String, val asset: String)
@@ -29,6 +29,27 @@ object Tilesets {
                 Set(id, NAMES[id] ?: id.replaceFirstChar { it.uppercase() }, "$dir/$id/$sheet")
             }
         }.getOrDefault(emptyList()).sortedBy { if (it.id == DEFAULT) "" else it.id }
+    }
+
+    /** A connecting piece of an autotile group: its tile ((row << 8) | column) and how many consecutive variants it has. */
+    data class Piece(val tile: Int, val variants: Int)
+
+    /** The set's autotile.txt (`kind:piece:row:col[:variants]` per line) as "kind:piece" -> piece, empty when it has none. */
+    fun autotiles(context: Context, id: String): Map<String, Piece> {
+        val sets = available(context)
+        val set = sets.firstOrNull { it.id == id } ?: sets.firstOrNull() ?: return emptyMap()
+        val path = set.asset.substringBeforeLast('/') + "/autotile.txt"
+        return runCatching {
+            context.assets.open(path).bufferedReader().useLines { lines ->
+                lines.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.mapNotNull { line ->
+                    val f = line.split(':')
+                    if (f.size < 4) return@mapNotNull null
+                    val row = f[2].toIntOrNull() ?: return@mapNotNull null
+                    val col = f[3].toIntOrNull() ?: return@mapNotNull null
+                    "${f[0]}:${f[1]}" to Piece((row shl 8) or col, f.getOrNull(4)?.toIntOrNull() ?: 1)
+                }.toMap()
+            }
+        }.getOrDefault(emptyMap())
     }
 
     /** The sheet of set [id] (the default's when [id] is not shipped), or null when no tiles are installed. */

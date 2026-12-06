@@ -1,0 +1,5 @@
+Items 1-3: Eyeballed the newly visible flavor and player cells in both sets; all appear populated and readable. Reviewed the terrain variants, doors, stairs, rubble and forges. Updated sunlight and quartz in Iron and Ash and Elven Manuscript so they reuse their base floor/wall with a restrained addition.
+
+Item 4: Added Iron and Ash chasm art on row 17, columns 10-18: two void variants, edge, corner, nub, peninsula, corridor, pit and deep. The pieces are opaque and use the set's stone palette. autotile.txt lists the pieces and the void variant count. Rebuilt complete NarSil and Sil-Q atlases and copied each atlas plus autotile.txt to lib/tiles and lib-silq/tiles.
+
+Android release build: assembleRelease succeeded. The APK contains both Iron and Ash atlas files and autotile metadata. Chasm loader support is still pending in the apps, so the metadata is present but not yet consumed by the renderer.

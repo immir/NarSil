@@ -12,7 +12,7 @@ val silqOverlay = rootProject.file("../lib-silq")
 val generatedAssets = layout.buildDirectory.dir("generated/narsilAssets")
 val syncGameData by tasks.registering(Sync::class) {
     from(narsilLib) {
-        include("gamedata/**", "customize/**", "help/**", "screens/**", "tiles/list.txt", "tiles/microchasm/**", "tiles/iron-and-ash/**", "tiles/elven-manuscript/**")
+        include("gamedata/**", "customize/**", "help/**", "screens/**", "tiles/list.txt", "tiles/microchasm/**", "tiles/iron-and-ash/**", "tiles/elven-manuscript/**", "tiles/painted-legend/**")
         exclude("**/Makefile")
     }
     into(generatedAssets.map { it.dir("lib") })
