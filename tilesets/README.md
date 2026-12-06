@@ -6,6 +6,8 @@ Graphical tile sets for the NarSil apps (Android and iOS).  One folder per set; 
 |---|---|---|
 | `microchasm/` | MicroChasm (Sil-Q's 16x16 set), the reference.  Pixel art. | 16 px |
 | `narsil-flat/` | Our flat vector set, drawn by `tools/gen-tiles.py`.  Work in progress. | 64 px |
+| `iron-and-ash/` | Dark stone, iron and ember pixel art. | 64 px |
+| `elven-manuscript/` | Illuminated elven manuscript pixel art. | 64 px |
 
 `microchasm/` also holds `graf-mcm.prf` (the mapping, below) and `flvr-mcm.prf` (ring/potion/etc. flavours).
 These are copies for reference and design work; the game reads the sets from `lib-silq/tiles/` (NarSil-Q) and
@@ -24,7 +26,8 @@ These are copies for reference and design work; the game reads the sets from `li
   (floor, wall, rubble...) are opaque.
 - **Dark, readable at small size.**  Tiles are shown at about 40-64 dp on a phone, over a dark floor.  Keep a thin
   dark outline and strong silhouettes; avoid detail finer than 1/32 of the tile.
-- Smoothing is on when tiles are larger than 16 px, so vector-style art scales cleanly; 16 px sheets stay crisp.
+- Vector-style sheets larger than 16 px are smoothed; MicroChasm and the two
+  64 px pixel-art sets use nearest-neighbor scaling to keep their edges crisp.
 - Cells you don't draw can stay blank or be filled with MicroChasm's tile enlarged (what narsil-flat does).
 
 ## Where the data about each thing lives
@@ -59,16 +62,16 @@ re-using one.
 - **Map tiles** come from `bridge/narsil_tiles.c`: the bridge swaps in the tile table only while building the map
   and hands the app a (row, col) per grid.  Enraged monsters have their own `monster-rage` entries in the prf (rows 15-16 of the sheet), and the bridge also flags rage so the app can tint a tile.
 - **Android**: `android/.../Tilesets.kt` lists sets by scanning `<lib>/tiles/*/` for a PNG/WebP; `MapView.kt`
-  draws them.  **iOS**: `ios/NarSil/MapView.swift` (still reads only MicroChasm).
+  draws them. **iOS**: `ios/NarSil/Tilesets.swift` discovers sheets and `MapView.swift` draws them.
 - The player picks a set in Options -> Tiles.
 
 ## Installing a set
 
 1. Put the sheet in `lib-silq/tiles/<id>/` (NarSil-Q) and/or `lib/tiles/<id>/` (NarSil).  `<id>` is the folder
    name; give it a display name in `Tilesets.kt` (`NAMES`).
-2. Rebuild: `android/gradlew assembleRelease` (Android bundles `tiles/**` from `lib-silq`; for `lib` only
-   `tiles/microchasm` is included today, extend `syncGameData` in `android/app/build.gradle.kts`).
-3. iOS: `ios/xtool-prepare.sh` and `ios/project.yml` copy only the MicroChasm folder at present.
+2. Rebuild: `android/gradlew assembleRelease` (Android bundles `tiles/**` from `lib-silq`; the base `lib`
+   bundles MicroChasm and the two named sets; extend `syncGameData` for other sets).
+3. iOS: `ios/xtool-prepare.sh` and `ios/project.yml` bundle MicroChasm and the two named sets.
 
 ## narsil-flat
 
@@ -77,3 +80,34 @@ Each `tile(row, col, svg)` call draws one cell on a 64 x 64 box; a shading pass 
 grain to every drawn tile.  Cells it doesn't draw show MicroChasm enlarged 4x.  Remaining gaps: traps,
 projectiles, rage variants, stat digits, and the bottom rows of figures.  Run
 `python3 tools/gen-tiles.py tilesets/narsil-flat/64x64.png` to rebuild this copy.
+
+## Iron and Ash and Elven Manuscript
+
+The concept images are in `concepts/`. The earlier high-detail explorations in
+`sprites/` and `sheets/` are reference material; the game art uses 64×64 pixels.
+Individually authored sprites go in `sprites64/`, named
+`RR-CC-description.png` for the mapped row and column. Every sprite must be
+exactly 64×64 pixels; foreground sprites need transparent backgrounds. Artwork
+in a regular grid may instead go in `sheets64/`, with a JSON manifest giving its filename, grid dimensions and mapped
+`[row, column]` for each grid square in reading order (`null` skips a square).
+Each grid square must be exactly 64×64 pixels. Check each square's contents and
+separation before mapping it. `tilesets/import-sheet.py` converts an evenly
+spaced source grid to this size with nearest-neighbor sampling.
+For cells whose meanings differ between games, use `sprites64-narsil/` or
+`sheets64-narsil/` (and `sprites64-silq/` or `sheets64-silq/`) to override the shared
+artwork for that game. The overrides use the same filename and manifest format.
+
+To build a preview with the remaining cells filled from the chosen game's
+MicroChasm sheet:
+
+```
+python3 tilesets/build-atlas.py elven-manuscript silq /tmp/elven-preview.png
+```
+
+Use `narsil` or `silq` to select the base sheet and mapping. The builder follows
+included preference files, including flavor mappings, and reports coverage.
+Pass `--complete` to reject any sheet missing artwork for a mapped cell. Both
+installed styles pass this check for both games. `draw-symbols.py` generates the
+small pixel-art numbers and projectile symbols in `sprites64/`.
+NarSil's MicroChasm sheet has 17 rows; the generated atlases have 18 for both
+games.

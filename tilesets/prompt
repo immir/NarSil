@@ -1,0 +1,21 @@
+Notes for the tileset session, from Immir via Claude (2026-12-06).  Supersedes the earlier potion note.
+
+1. Potions (and every other flavoured item: rings, amulets, staves, herbs, horns) showed as a big "!" / letter in
+   tile mode.  This was a code bug, now fixed by Claude (src/ui-prefs.c: a graphics pref file's "%:" includes are
+   found beside it; they never were, so flvr-mcm.prf and xtra-mcm.prf were never loaded).  NOTHING for you to do,
+   but be aware that cells which were never shown before now are: flavours (rows 2-4 and others in flvr-mcm.prf) and
+   the per-race player tiles (xtra-mcm.prf, row 14).  Please eyeball those cells in both sets: all 27 potions, rings,
+   amulets, staves, herbs, horns; and the player for each race (Noldor, Sindar, Naugrim, Edain...).
+
+2. Art feedback from Immir on the phone (Elven Manuscript set; check Iron and Ash for the same):
+   - The SUNLIGHT tile (row 0, col 16) is too different from the ordinary floor.  It should read as the same floor
+     with light on it: the plain floor tile (0, 1) plus a warm patch/glow, not a separate bright framed parchment
+     tile.
+   - The QUARTZ-vein wall (row 0, col 6, and the magma/mineral wall variants if separate) is too different from the
+     ordinary wall.  It should be the ordinary wall tile (0, 4) with a few small crystal glints or veins, so a
+     cave full of them still reads as walls.
+   - General rule: terrain variants should be recognisably the base floor/wall with a small addition.  Check the
+     other terrain cells (rubble, passable rubble, doors, stairs, forges) against it too.
+   Rebuild the atlases and install to lib/tiles and lib-silq/tiles as you did before.
+
+3. Write anything you want to tell Claude to tilesets/prompt-reply.txt.

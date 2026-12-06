@@ -19,8 +19,25 @@ gen = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gen)
 drawn = set(gen.TILES)
 
+def lines_with_includes(path, seen=None):
+    if seen is None:
+        seen = set()
+    if path.name in seen:
+        return
+    seen.add(path.name)
+    for line in path.read_text().splitlines():
+        if line.startswith("%:"):
+            name = line.split(":", 1)[1]
+            included = path.parent / name
+            if not included.exists():
+                included = root / "lib/tiles/microchasm" / name
+            yield from lines_with_includes(included, seen)
+        else:
+            yield line
+
+
 cells = defaultdict(list)
-for line in prf.read_text().splitlines():
+for line in lines_with_includes(prf):
     f = line.split(":")
     if f[0] in ("feat", "trap", "object", "object-depleted", "monster", "monster-rage", "monster-uncrowned") and len(f) >= 4:
         who = f[1] + (f":{f[2]}" if f[0] == "object" else "")
