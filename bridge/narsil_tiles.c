@@ -177,5 +177,11 @@ bool native_tile(const struct grid_data *grid, struct native_tile_cell *out)
 	out->glow = (a & GRAPHICS_GLOW_MASK) != 0;
 	out->rage = ((a | ta) & GRAPHICS_RAGE_MASK) != 0;
 	out->item = g.first_kind != NULL && g.m_idx == 0 && !g.is_player && !g.hallucinate;
+	out->sparkle = out->item && (g.first_art != NULL || g.first_ego);
+	out->chasm = g.f_idx != 0 && tf_has(f_info[g.f_idx].flags, TF_CHASM);
+	out->torch = g.lighting == LIGHTING_TORCH && g.in_view;
+	out->mon = g.m_idx > 0 || g.is_player;
+	out->floor = g.f_idx != 0 && tf_has(f_info[g.f_idx].flags, TF_FLOOR);
+	out->wall = g.f_idx != 0 && tf_has(f_info[g.f_idx].flags, TF_WALL);
 	return true;
 }

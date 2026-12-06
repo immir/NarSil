@@ -55,6 +55,10 @@ class Settings(context: Context) {
     private val itemText = float("itemScale", 1f)
     private val statusText = float("statusScale", 1f)
     private val itemTile = float("itemTileScale", 1f)
+    private val animOn = mutableStateOf(prefs.getBoolean("mapAnim", true))
+    private val varyOn = mutableStateOf(prefs.getBoolean("tileVariants", true))
+    private val lightOn = mutableStateOf(prefs.getBoolean("lightShade", true))
+    private val monGlow = float("monsterGlow", 0.6f)
     private val tapStrengthState = float("tapStrength", 1f)
     private val fightStrengthState = float("fightStrength", 1f)
     private val railState = float("layoutRail", LAYOUT_RAIL)
@@ -159,6 +163,10 @@ class Settings(context: Context) {
     /** The panel's tabs always across the top of the screen (experimental). */
     var tabsOnTop: Boolean get() = topTabs.value; set(v) { topTabs.value = v; prefs.edit().putBoolean("tabsOnTop", v).apply() }
     /** How large objects lie on the floor in tile mode, as a fraction of the cell (1 = full size). */
+    var mapAnimations: Boolean get() = animOn.value; set(v) { animOn.value = v; prefs.edit().putBoolean("mapAnim", v).apply() }
+    var tileVariants: Boolean get() = varyOn.value; set(v) { varyOn.value = v; prefs.edit().putBoolean("tileVariants", v).apply() }
+    var lightShading: Boolean get() = lightOn.value; set(v) { lightOn.value = v; prefs.edit().putBoolean("lightShade", v).apply() }
+    var monsterGlow: Float get() = monGlow.floatValue; set(v) { monGlow.floatValue = v; save("monsterGlow", v) }
     var itemTileScale: Float get() = itemTile.floatValue; set(v) { itemTile.floatValue = v; save("itemTileScale", v) }
     /** Which tile set the map draws (an id from [Tilesets.available]). */
     var tileset: String get() = tileChoice.value; set(v) { tileChoice.value = v; prefs.edit().putString("tileset", v).apply() }
@@ -264,6 +272,20 @@ fun OptionsSheet(settings: Settings, gamePalette: IntArray, autoMore: Boolean, a
                 if (settings.tiles) {
                     Label("Items on the floor  ${(settings.itemTileScale * 100).roundToInt()}%")
                     Slider(settings.itemTileScale, { settings.itemTileScale = (it * 20).roundToInt() / 20f }, valueRange = 0.4f..1f)
+                    Label("Monster highlight  ${(settings.monsterGlow * 100).roundToInt()}%")
+                    Slider(settings.monsterGlow, { settings.monsterGlow = (it * 20).roundToInt() / 20f })
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { Label("Varied floors and walls") }
+                        Switch(settings.tileVariants, { settings.tileVariants = it })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { Label("Show light level") }
+                        Switch(settings.lightShading, { settings.lightShading = it })
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { Label("Sparkles and target pulse") }
+                        Switch(settings.mapAnimations, { settings.mapAnimations = it })
+                    }
                 }
                 Label(UiText.DPAD)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

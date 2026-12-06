@@ -12,6 +12,13 @@ import android.graphics.Color
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
+import android.graphics.ColorFilter
+import android.graphics.RadialGradient
+import android.graphics.LinearGradient
+import android.graphics.Shader
+import kotlin.math.sin
+import android.os.SystemClock
+import android.graphics.LightingColorFilter
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
@@ -33,7 +40,7 @@ import org.narsil.android.NarSilNative as N
  */
 @SuppressLint("ViewConstructor")
 class MapView(context: Context, private val state: GameState, private val router: KeyRouter,
-              private val swipeMode: () -> Int, private val tiles: () -> Boolean, private val tileset: () -> String, private val itemScale: () -> Float,
+              private val swipeMode: () -> Int, private val tiles: () -> Boolean, private val tileset: () -> String, private val itemScale: () -> Float, private val monsterGlow: () -> Float, private val mapAnim: () -> Boolean, private val variants: () -> Boolean, private val lightShade: () -> Boolean,
               private val padShown: () -> Boolean) : View(context) {
     init { contentDescription = "Dungeon map. Tap a square to preview the path, tap it again to walk there. Long-press to describe what is there." }
     private val painter = GlyphPainter(context, state::colour)
@@ -42,6 +49,7 @@ class MapView(context: Context, private val state: GameState, private val router
     private var tileSheet: Bitmap? = null
     /** The sheet tinted as Sil-Q tints it while the player rages: each pixel's luma becomes (1, 0.3, 0.3) of it. */
     private var rageSheet: Bitmap? = null
+    private var autotiles: Map<String, Tilesets.Piece> = emptyMap()
     private fun refreshSheet() {
         val id = tileset()
         if (id == sheetId) return
@@ -50,6 +58,7 @@ class MapView(context: Context, private val state: GameState, private val router
         val src = Tilesets.load(context, id)
         if (firstSheet && src != null && cellHeightPx == DEFAULT_CELL_DP * density) cellHeightPx = TILE_CELL_DP * density
         tileSheet = src
+        autotiles = Tilesets.autotiles(context, id)
         tilePaint.isFilterBitmap = src != null && src.width / Tilesets.COLS > 16 &&
             id !in setOf("iron-and-ash", "elven-manuscript")
         rageSheet = src?.let {
@@ -193,6 +202,8 @@ class MapView(context: Context, private val state: GameState, private val router
         /* Compose's AndroidView does not clip children: drawColor() would paint the whole window. */
         canvas.clipRect(0, 0, width, height)
         canvas.drawColor(Color.BLACK)
+        ticking = false
+        flickerTime = SystemClock.uptimeMillis() / 1000.0
         val w = mapW
         val h = mapH
         if (w == 0 || state.palette.isEmpty()) return
@@ -215,17 +226,33 @@ class MapView(context: Context, private val state: GameState, private val router
                 val bg = map[i + 3]
                 val flags = map[i + 4]
                 val cellSheet = if (flags and N.TILE_RAGE != 0) rageSheet ?: sheet else sheet
-                if (bg >= 0 && bg != tile) drawTile(canvas, cellSheet, bg)
+                val vary = flags and (N.TILE_FLOOR or N.TILE_WALL or N.TILE_CHASM)
+                val plain = bg < 0 || bg == tile
+                if (!plain) drawVaried(canvas, cellSheet, bg, x, y, vary, flags) else if (vary != 0 && flags and (N.TILE_MON or N.TILE_ITEM) == 0) drawVaried(canvas, cellSheet, tile, x, y, vary, flags)
+                val animated = mapAnim()
+                if (flags and N.TILE_MON != 0) when {
+                    x == player.first && y == player.second && animated -> drawHalo(canvas, cellSheet, tile, tileDst, 0xFFC832, true)
+                    flags and N.TILE_ALERT != 0 && animated -> drawHalo(canvas, cellSheet, tile, tileDst, 0xFF5040, true)
+                    else -> drawHalo(canvas, cellSheet, tile, tileDst)
+                }
                 if (flags and N.TILE_ITEM != 0) {
                     val s = itemScale()
                     val l = tileDst.left; val t = tileDst.top; val r = tileDst.right; val b = tileDst.bottom
                     val inset = (r - l) * (1 - s) / 2
                     tileDst.set(l + inset, t + inset, r - inset, b - inset)
+                    drawHalo(canvas, cellSheet, tile, tileDst)
+                    tilePaint.colorFilter = filterFor(4, flags, x, y)
                     drawTile(canvas, cellSheet, tile)
+                    tilePaint.colorFilter = null
+                    if (flags and N.TILE_SPARKLE != 0 && mapAnim()) { ticking = true; stars(canvas, x, y, 4, SystemClock.uptimeMillis() / 1000.0) }
                     tileDst.set(l, t, r, b)
-                } else drawTile(canvas, cellSheet, tile)
-                if (flags and N.TILE_ALERT != 0) drawTile(canvas, cellSheet, state.meta[N.META_TILE_ALERT])
-                if (flags and N.TILE_GLOW != 0) drawTile(canvas, cellSheet, state.meta[N.META_TILE_GLOW])
+                } else if (!(plain && vary != 0)) {
+                    if (flags and N.TILE_MON == 0) tilePaint.colorFilter = filterFor(4, flags, x, y)
+                    drawTile(canvas, cellSheet, tile)
+                    tilePaint.colorFilter = null
+                }
+                if (flags and N.TILE_ALERT != 0 && !animated) drawTile(canvas, cellSheet, state.meta[N.META_TILE_ALERT])
+                if (flags and N.TILE_GLOW != 0) drawSparkle(canvas, cellSheet, state.meta[N.META_TILE_GLOW], x, y)
             } else {
                 val effect = (map[i + 1] ushr 16) and (N.CELL_ANIM or N.CELL_TRAIL or N.CELL_MARK)
                 if (effect != 0) drawEffect(canvas, sheet, map[i + 3], ox + x * cw, oy + y * ch, cw, ch, effect, map[i + 1] and 0xFF)
@@ -236,13 +263,292 @@ class MapView(context: Context, private val state: GameState, private val router
         /* The current target, between shots (aiming draws its own). */
         val tx = state.meta[N.META_TARGET_X]
         val ty = state.meta[N.META_TARGET_Y]
-        if (tx >= 0 && aim == null) canvas.drawRect(ox + tx * cw, oy + ty * ch, ox + (tx + 1) * cw, oy + (ty + 1) * ch, targetPaint)
+        if (tx >= 0 && aim == null) drawReticle(canvas, ox + tx * cw, oy + ty * ch, ox + (tx + 1) * cw, oy + (ty + 1) * ch)
         flash?.let { (fx, fy) -> canvas.drawRect(ox + fx * cw, oy + fy * ch, ox + (fx + 1) * cw, oy + (fy + 1) * ch, flashPaint) }
         val (px, py) = player
-        canvas.drawRect(ox + px * cw, oy + py * ch, ox + (px + 1) * cw, oy + (py + 1) * ch, playerPaint)
+        if (!mapAnim()) canvas.drawRect(ox + px * cw, oy + py * ch, ox + (px + 1) * cw, oy + (py + 1) * ch, playerPaint)
+        if (ticking) postDelayed(tick, 100)
     }
 
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    /** Colour filters by [variant shade 0-3 or 4 = none][light 0-5 in view, 6 = remembered, 7 = off][flicker 0-5]. */
+    private val tintFilters = Array(5) { v -> Array(8) { l -> Array(6) { fl ->
+        val base = if (v == 4) 255f else 255f - v * 7
+        val flick = 0.9f + 0.04f * fl
+        val (r, g, b) = when {
+            l == 7 -> Triple(1f, 1f, 1f)
+            l == 6 -> Triple(0.34f, 0.36f, 0.48f)
+            else -> {
+                val f = floatArrayOf(0.30f, 0.50f, 0.75f, 1.0f)[minOf(l, 3)] * (if (l in 1..3) flick else 1f)
+                val warm = minOf(l, 3) / 3f
+                Triple(f, f * (1f - 0.08f * warm), f * (1f - 0.28f * warm))
+            }
+        }
+        LightingColorFilter(Color.rgb(minOf(255f, base * r).toInt(), minOf(255f, base * g).toInt(), minOf(255f, base * b).toInt()), 0)
+    } } }
+
+    private fun filterFor(v: Int, flags: Int, x: Int, y: Int): ColorFilter {
+        val li = lightIndex(flags)
+        var fl = 2
+        if (flags and N.TILE_TORCH != 0 && mapAnim()) {
+            ticking = true
+            val ph = (cellHash(x, y) and 0xff) * 0.04
+            fl = ((sin(flickerTime * 7.0 + ph) * 0.6 + sin(flickerTime * 12.7 + ph * 2) * 0.4 + 1.0) * 2.5).toInt().coerceIn(0, 5)
+        }
+        return tintFilters[v][li][fl]
+    }
+    private var flickerTime = 0.0
+
+    private fun lightIndex(flags: Int): Int = when {
+        !lightShade() -> 7
+        flags and N.TILE_SEEN == 0 -> 6
+        else -> minOf(5, (flags shr N.TILE_LIGHT_SHIFT) and 7)
+    }
+
+    private fun cellHash(x: Int, y: Int): Int {
+        var h = x * -0x61c88647 xor y * 0x2c1b3c6d
+        h = (h xor (h ushr 15)) * 0x2c1b3c6d
+        return h xor (h ushr 13)
+    }
+
+    /** Terrain with a stable per-cell variation: floors rotate and flip, walls flip; both shade slightly. */
+    private fun drawVaried(canvas: Canvas, sheet: Bitmap, t: Int, x: Int, y: Int, kind: Int, flags: Int) {
+        if (kind and N.TILE_CHASM != 0) { drawChasm(canvas, sheet, x, y, flags); return }
+        if (kind == 0 || !variants()) {
+            tilePaint.colorFilter = filterFor(4, flags, x, y); drawTile(canvas, sheet, t); tilePaint.colorFilter = null; return
+        }
+        val h = cellHash(x, y) and 0x7fffffff
+        val cx = (tileDst.left + tileDst.right) / 2f
+        val cy = (tileDst.top + tileDst.bottom) / 2f
+        canvas.save()
+        if (kind and N.TILE_FLOOR != 0) canvas.rotate((h and 3) * 90f, cx, cy)
+        if ((h shr 2) and 1 != 0) canvas.scale(-1f, 1f, cx, cy)
+        tilePaint.colorFilter = filterFor((h shr 3) and 3, flags, x, y)
+        drawTile(canvas, sheet, t)
+        tilePaint.colorFilter = null
+        canvas.restore()
+    }
+
+    private val voidPaint = Paint().apply { color = Color.rgb(9, 8, 14) }
+    private val lipPaint = Paint().apply { isAntiAlias = false }
+    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val mistPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val LIP = Color.rgb(70, 52, 46)
+    private val LIP_HI = Color.rgb(112, 86, 72)
+
+    /** The tile drawn at a known, non-chasm cell (the ground the chasm borders), or -1. */
+    private fun groundTile(x: Int, y: Int): Int {
+        if (x < 0 || y < 0 || x >= mapW || y >= mapH) return -1
+        val i = N.MAP_CELL_INTS * (y * mapW + x)
+        val m = state.map
+        return if (m[i + 2] >= 0 && m[i + 4] and N.TILE_CHASM == 0) (if (m[i + 3] >= 0 && m[i + 4] and (N.TILE_MON or N.TILE_ITEM) != 0) m[i + 3] else m[i + 2]) else -1
+    }
+    private fun solidAt(x: Int, y: Int) = groundTile(x, y) >= 0
+
+    /** Draws the set's own connecting chasm pieces, chosen by the 8 neighbours and rotated to fit.  False when the set lacks them. */
+    private fun drawAutoChasm(canvas: Canvas, sheet: Bitmap, x: Int, y: Int, flags: Int): Boolean {
+        fun piece(name: String) = autotiles["chasm:$name"]
+        val void = piece("void") ?: return false
+        val n = solidAt(x, y - 1); val e = solidAt(x + 1, y); val s = solidAt(x, y + 1); val w = solidAt(x - 1, y)
+        val cx = (tileDst.left + tileDst.right) / 2f
+        val cy = (tileDst.top + tileDst.bottom) / 2f
+        fun at(p: Tilesets.Piece?, quarterTurns: Int, variantHash: Int = 0) {
+            val q = p ?: return
+            canvas.save()
+            canvas.rotate(quarterTurns * 90f, cx, cy)
+            drawTile(canvas, sheet, q.tile + (if (q.variants > 1) Math.floorMod(variantHash, q.variants) else 0))
+            canvas.restore()
+        }
+        tilePaint.colorFilter = filterFor(4, flags, x, y)
+        val count = listOf(n, e, s, w).count { it }
+        val h = cellHash(x, y)
+        when (count) {
+            0 -> {
+                val nearSolid = (-2..2).any { dy -> (-2..2).any { dx -> solidAt(x + dx, y + dy) } }
+                at(if (!nearSolid) piece("deep") ?: void else void, 0, h)
+                /* inner corners: a nub for each diagonal that is ground */
+                if (solidAt(x - 1, y - 1)) at(piece("nub"), 0)
+                if (solidAt(x + 1, y - 1)) at(piece("nub"), 1)
+                if (solidAt(x + 1, y + 1)) at(piece("nub"), 2)
+                if (solidAt(x - 1, y + 1)) at(piece("nub"), 3)
+            }
+            1 -> at(piece("edge"), when { n -> 0; e -> 1; s -> 2; else -> 3 })
+            2 -> if (n == s) at(piece("corridor"), 0) else if (e == w) at(piece("corridor"), 1)
+                 else at(piece("corner"), when { n && w -> 0; n && e -> 1; e && s -> 2; else -> 3 })
+            3 -> at(piece("peninsula"), when { !s -> 0; !w -> 1; !n -> 2; else -> 3 })
+            else -> at(piece("pit"), 0)
+        }
+        tilePaint.colorFilter = null
+        if (mapAnim()) {
+            ticking = true
+            val time = SystemClock.uptimeMillis() / 1000.0
+            val ph = (cellHash(x, y) and 0xff) * 0.05
+            val a = (20 + 10 * sin(time * 0.9 + ph)).toInt()
+            mistPaint.shader = RadialGradient(cx + (tileDst.right - tileDst.left) * 0.2f * sin(time * 0.5 + ph).toFloat(), cy, (tileDst.right - tileDst.left) * 0.55f, Color.argb(a, 120, 130, 180), Color.argb(0, 120, 130, 180), Shader.TileMode.CLAMP)
+            canvas.drawRect(tileDst, mistPaint)
+            mistPaint.shader = null
+        }
+        return true
+    }
+
+    private val averageCache = HashMap<Long, Int>()
+
+    /** The average colour of a tile, so the lip is drawn in the set's own stone. */
+    private fun averageColour(sheet: Bitmap, t: Int): Int = averageCache.getOrPut(System.identityHashCode(sheet).toLong() shl 20 or t.toLong()) {
+        val px = sheet.width / Tilesets.COLS
+        val one = Bitmap.createScaledBitmap(Bitmap.createBitmap(sheet, (t and 0xFF) * px, (t shr 8) * px, px, px), 1, 1, true)
+        one.getPixel(0, 0).also { one.recycle() }
+    }
+
+    private fun scaled(c: Int, f: Float) = Color.rgb(minOf(255, (Color.red(c) * f).toInt()), minOf(255, (Color.green(c) * f).toInt()), minOf(255, (Color.blue(c) * f).toInt()))
+
+    /**
+     * A chasm cell: black void, a stepped stone lip with a soft shadow only where it meets solid ground (so a field
+     * of chasm reads as one drop, in the tiles' pixel style), and a faint drifting mist.
+     */
+    private fun drawChasm(canvas: Canvas, sheet: Bitmap, x: Int, y: Int, flags: Int) {
+        if (autotiles.containsKey("chasm:edge") && drawAutoChasm(canvas, sheet, x, y, flags)) return
+        val l = tileDst.left; val t = tileDst.top; val r = tileDst.right; val b = tileDst.bottom
+        val w = r - l
+        val u = w / 16f
+        canvas.drawRect(l, t, r, b, voidPaint)
+        val gu = groundTile(x, y - 1); val gd = groundTile(x, y + 1); val gl = groundTile(x - 1, y); val gr = groundTile(x + 1, y)
+        val up = gu >= 0; val down = gd >= 0; val left = gl >= 0; val right = gr >= 0
+        val shade = w * 0.42f
+        fun shadow(x0: Float, y0: Float, x1: Float, y1: Float, gx0: Float, gy0: Float, gx1: Float, gy1: Float) {
+            shadowPaint.shader = LinearGradient(gx0, gy0, gx1, gy1, Color.argb(170, 0, 0, 0), Color.argb(0, 0, 0, 0), Shader.TileMode.CLAMP)
+            canvas.drawRect(x0, y0, x1, y1, shadowPaint)
+        }
+        if (mapAnim()) {
+            ticking = true
+            val time = SystemClock.uptimeMillis() / 1000.0
+            val ph = (cellHash(x, y) and 0xff) * 0.05
+            val cx = (l + r) / 2 + w * 0.2f * sin(time * 0.5 + ph).toFloat()
+            val cy = (t + b) / 2 + w * 0.2f * kotlin.math.cos(time * 0.4 + ph).toFloat()
+            val a = (26 + 14 * sin(time * 0.9 + ph)).toInt()
+            mistPaint.shader = RadialGradient(cx, cy, w * 0.55f, Color.argb(a, 120, 130, 180), Color.argb(0, 120, 130, 180), Shader.TileMode.CLAMP)
+            canvas.drawRect(l, t, r, b, mistPaint)
+        }
+        if (up) shadow(l, t, r, t + shade, 0f, t, 0f, t + shade)
+        if (down) shadow(l, b - shade, r, b, 0f, b, 0f, b - shade)
+        if (left) shadow(l, t, l + shade, b, l, 0f, l + shade, 0f)
+        if (right) shadow(r - shade, t, r, b, r, 0f, r - shade, 0f)
+        shadowPaint.shader = null
+        /* the lip: ragged runs of stone, 1–3 pixels deep, with a lit top edge */
+        fun lip(side: Int, ground: Int, along: (Int) -> Pair<Float, Float>, across: (Float) -> Pair<Float, Float>) {
+            val stone = averageColour(sheet, ground)
+            val dark = scaled(stone, 0.55f); val light = scaled(stone, 1.1f)
+            for (i in 0 until 16) {
+                val depth = 1 + (cellHash(x * 16 + i, y * 4 + side) and 0x7fffffff) % 3
+                val (px, py) = along(i)
+                for (d in 0 until depth) {
+                    val (dx, dy) = across(d * u)
+                    lipPaint.color = if (d == 0) light else dark
+                    canvas.drawRect(px + dx, py + dy, px + dx + (if (side < 2) u else u), py + dy + u, lipPaint)
+                }
+            }
+        }
+        if (up) lip(0, gu, { i -> l + i * u to t }, { d -> 0f to d })
+        if (down) lip(1, gd, { i -> l + i * u to b - u }, { d -> 0f to -d })
+        if (left) lip(2, gl, { i -> l to t + i * u }, { d -> d to 0f })
+        if (right) lip(3, gr, { i -> r - u to t + i * u }, { d -> -d to 0f })
+        /* convex corners where only the diagonal is ground */
+        fun nub(dx: Int, dy: Int, px: Float, py: Float) {
+            val gt = groundTile(x + dx, y + dy)
+            if (gt >= 0 && !solidAt(x + dx, y) && !solidAt(x, y + dy)) { lipPaint.color = scaled(averageColour(sheet, gt), 0.55f); canvas.drawRect(px, py, px + 2 * u, py + 2 * u, lipPaint) }
+        }
+        nub(-1, -1, l, t); nub(1, -1, r - 2 * u, t); nub(-1, 1, l, b - 2 * u); nub(1, 1, r - 2 * u, b - 2 * u)
+    }
+
+    private var ticking = false
+    private val tick = Runnable { invalidate() }
+
+    /** A glowing object: the overlay pulses and a few stars twinkle across it. */
+    private fun drawSparkle(canvas: Canvas, sheet: Bitmap, t: Int, x: Int, y: Int) {
+        if (!mapAnim()) { drawTile(canvas, sheet, t); return }
+        ticking = true
+        val time = SystemClock.uptimeMillis() / 1000.0
+        val h = cellHash(x, y)
+        val phase = (h and 0xff) / 255.0 * 6.283
+        tilePaint.alpha = (170 + 85 * sin(time * 3.0 + phase)).toInt()
+        drawTile(canvas, sheet, t)
+        tilePaint.alpha = 255
+        stars(canvas, x, y, 3, time)
+    }
+
+    private fun stars(canvas: Canvas, x: Int, y: Int, count: Int, time: Double) {
+        val w = tileDst.right - tileDst.left
+        for (k in 0 until count) {
+            /* Each star glints for a third of its period, somewhere new every time. */
+            val period = 1.5 + 0.45 * k
+            val t = time / period + (cellHash(x, y * 3 + k) and 0xff) / 255.0
+            val cycle = floor(t).toLong()
+            val frac = (t - cycle) / 0.35
+            if (frac >= 1.0) continue
+            val a = sin(frac * Math.PI)
+            val hk = cellHash(x * 31 + k, (y * 17 + cycle * 7919 + k).toInt())
+            val px = tileDst.left + w * (0.15f + 0.7f * (hk and 0xff) / 255f)
+            val py = tileDst.top + w * (0.15f + 0.7f * ((hk shr 8) and 0xff) / 255f)
+            val r = w * (0.07f + 0.07f * ((hk shr 16) and 3) / 3f) * a.toFloat()
+            sparkPaint.alpha = (255 * a).toInt()
+            canvas.drawLine(px - r, py, px + r, py, sparkPaint)
+            canvas.drawLine(px, py - r, px, py + r, sparkPaint)
+        }
+    }
+
+    private val reticlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(90, 255, 120); style = Paint.Style.STROKE; strokeWidth = 2.5f * density; strokeCap = Paint.Cap.ROUND }
+    private val reticleFill = Paint().apply { color = Color.rgb(90, 255, 120) }
+    private val sparkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(255, 250, 210); strokeWidth = 1.5f * density; strokeCap = Paint.Cap.ROUND }
+
+    /** Corner brackets that breathe, around the current target. */
+    private fun drawReticle(canvas: Canvas, l: Float, t: Float, r: Float, b: Float) {
+        if (!mapAnim()) { canvas.drawRect(l, t, r, b, targetPaint); return }
+        ticking = true
+        val s = 0.5 + 0.5 * sin(SystemClock.uptimeMillis() / 1000.0 * 4.0)
+        reticlePaint.alpha = (150 + 105 * s).toInt()
+        reticleFill.alpha = (20 + 50 * s).toInt()
+        canvas.drawRect(l, t, r, b, reticleFill)
+        val inset = (r - l) * (0.02f + 0.05f * s.toFloat())
+        val len = (r - l) * 0.28f
+        val (L, T, R, B) = listOf(l + inset, t + inset, r - inset, b - inset)
+        for ((px, py, dx, dy) in listOf(listOf(L, T, 1f, 1f), listOf(R, T, -1f, 1f), listOf(L, B, 1f, -1f), listOf(R, B, -1f, -1f))) {
+            canvas.drawLine(px, py, px + dx * len, py, reticlePaint)
+            canvas.drawLine(px, py, px, py + dy * len, reticlePaint)
+        }
+    }
+    private val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val haloCache = HashMap<Long, Bitmap>()
+    private val haloSrc = Rect()
+    private val haloDst = RectF()
+
+    /** The tile's own silhouette, padded and blurred outwards: a glow that follows the sprite's shape. */
+    private fun haloOf(sheet: Bitmap, t: Int): Bitmap = haloCache.getOrPut(System.identityHashCode(sheet).toLong() shl 20 or t.toLong()) {
+        val px = sheet.width / Tilesets.COLS
+        val pad = maxOf(2, px / 6)
+        val padded = Bitmap.createBitmap(px + 2 * pad, px + 2 * pad, Bitmap.Config.ARGB_8888)
+        val c = Canvas(padded)
+        haloSrc.set((t and 0xFF) * px, (t shr 8) * px, ((t and 0xFF) + 1) * px, (t shr 8) * px + px)
+        c.drawBitmap(sheet, haloSrc, RectF(pad.toFloat(), pad.toFloat(), (pad + px).toFloat(), (pad + px).toFloat()), null)
+        val blur = Paint().apply { maskFilter = android.graphics.BlurMaskFilter(pad * 0.7f, android.graphics.BlurMaskFilter.Blur.OUTER) }
+        padded.extractAlpha(blur, null)
+    }
+
+    /** A pale glow in the shape of the monster's sprite, behind it, so small dark sprites stand out from the floor. */
+    private fun drawHalo(canvas: Canvas, sheet: Bitmap, t: Int, r: RectF, rgb: Int = 0xFFE6B4, pulse: Boolean = false) {
+        val g = monsterGlow()
+        if (g <= 0f || t < 0) return
+        val glow = haloOf(sheet, t)
+        val px = sheet.width / Tilesets.COLS
+        val pad = glow.width - px
+        val grow = (r.right - r.left) * (pad / 2f) / px
+        haloDst.set(r.left - grow, r.top - grow, r.right + grow, r.bottom + grow)
+        val strength = if (pulse && mapAnim()) { ticking = true; 0.6 + 0.4 * sin(SystemClock.uptimeMillis() / 1000.0 * 4.5) } else 1.0
+        haloPaint.color = ((minOf(1f, g * 1.2f) * strength * 255).toInt() shl 24) or rgb
+        canvas.drawBitmap(glow, null, haloDst, haloPaint)
+        canvas.drawBitmap(glow, null, haloDst, haloPaint)
+        if (pulse) canvas.drawBitmap(glow, null, haloDst, haloPaint)
+    }
 
     /** A spell, missile or hit mark in flight: the terrain beneath (tile mode), and a soft glow in the effect's colour behind its glyph. */
     private fun drawEffect(canvas: Canvas, sheet: Bitmap?, bgTile: Int, left: Float, top: Float, cw: Float, ch: Float, effect: Int, attr: Int) {

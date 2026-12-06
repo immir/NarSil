@@ -304,6 +304,15 @@ static bool map_visible(void)
 		&& screen_save_depth == 0;
 }
 
+/* How brightly the player sees a grid, 0-7: the square's light, with permanently lit rooms counting as dim light. */
+static int light_level(const struct grid_data *g, struct loc grid)
+{
+	if (!g->in_view) return 0;
+	int l = square_light(cave, grid);
+	if (g->lighting == LIGHTING_LIT && l < 2) l = 2;
+	return l < 0 ? 0 : l > 7 ? 7 : l;
+}
+
 static int32_t cell_flags(const struct grid_data *g, struct loc grid)
 {
 	return (g->in_view ? NB_CELL_IN_VIEW : 0)
@@ -507,7 +516,7 @@ static void build_map(void)
 			assert(a >= 0 && a < 0x10000);
 			game.work[(size_t)y * (size_t)cave->width + (size_t)x] = (map_cell){
 				.cp = (int32_t)c, .attr_flags = a | (cell_flags(&g, grid) << 16), .tile = t.fg, .tile_bg = t.bg,
-				.tile_flags = (t.alert ? NB_TILE_ALERT : 0) | (t.glow ? NB_TILE_GLOW : 0) | (t.rage ? NB_TILE_RAGE : 0) | (t.item ? NB_TILE_ITEM : 0),
+				.tile_flags = (t.alert ? NB_TILE_ALERT : 0) | (t.glow ? NB_TILE_GLOW : 0) | (t.rage ? NB_TILE_RAGE : 0) | (t.item ? NB_TILE_ITEM : 0) | (t.mon ? NB_TILE_MON : 0) | (g.in_view ? NB_TILE_SEEN : 0) | ((uint32_t)light_level(&g, grid) << NB_TILE_LIGHT_SHIFT) | (t.torch ? NB_TILE_TORCH : 0) | (t.chasm ? NB_TILE_CHASM : 0) | (t.sparkle ? NB_TILE_SPARKLE : 0) | (t.floor ? NB_TILE_FLOOR : 0) | (t.wall ? NB_TILE_WALL : 0),
 			};
 		}
 	}

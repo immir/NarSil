@@ -156,6 +156,14 @@ object NarSilNative {
     const val TILE_GLOW = 2
     const val TILE_RAGE = 4
     const val TILE_ITEM = 8
+    const val TILE_MON = 16
+    const val TILE_FLOOR = 32
+    const val TILE_SPARKLE = 128
+    const val TILE_SEEN = 2048
+    const val TILE_CHASM = 4096
+    const val TILE_TORCH = 8192
+    const val TILE_LIGHT_SHIFT = 8
+    const val TILE_WALL = 64
     /** Rest: a number of turns, or REST_*. */
     @JvmStatic external fun nativeRequestRest(turnsOrMode: Int)
     const val REST_HP_AND_VOICE = -1

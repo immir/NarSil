@@ -156,6 +156,7 @@ struct grid_data {
 	struct object_kind *first_kind;	/* The kind of the first item on the grid */
 	const struct artifact *first_art;	/* Artifact pointer for first item on the grid */
 	struct trap *trap;		/* Trap */
+	bool first_ego;	/* Is the first item on the grid an ego item? */
 	bool multiple_objects;	/* Is there more than one item there? */
 
 	enum grid_light_level lighting; /* Light level */
