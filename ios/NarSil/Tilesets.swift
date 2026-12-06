@@ -28,6 +28,20 @@ enum Tilesets {
         }
     }
 
+    /// The set's autotile.txt (`kind:piece:row:col[:variants]` per line) as "kind:piece" -> (tile, variants); empty when it has none.
+    static func autotiles(_ id: String) -> [String: (tile: Int, variants: Int)] {
+        let sets = available
+        guard let set = sets.first(where: { $0.id == id }) ?? sets.first,
+              let text = try? String(contentsOf: set.url.deletingLastPathComponent().appendingPathComponent("autotile.txt"), encoding: .utf8) else { return [:] }
+        var out = [String: (tile: Int, variants: Int)]()
+        for line in text.split(whereSeparator: \.isNewline) {
+            let f = line.trimmingCharacters(in: .whitespaces).split(separator: ":", omittingEmptySubsequences: false).map(String.init)
+            guard f.count >= 4, !f[0].hasPrefix("#"), let row = Int(f[2]), let col = Int(f[3]) else { continue }
+            out["\(f[0]):\(f[1])"] = ((row << 8) | col, f.count > 4 ? Int(f[4]) ?? 1 : 1)
+        }
+        return out
+    }
+
     static func load(_ id: String) -> UIImage? {
         let sets = available
         guard let set = sets.first(where: { $0.id == id }) ?? sets.first else { return nil }

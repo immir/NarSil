@@ -22,6 +22,10 @@ struct SettingsSheet: View {
     @Binding var tiles: Bool
     @Binding var tileset: String
     @Binding var itemTileScale: Double
+    @AppStorage("monsterGlow") private var monsterGlow = 0.6
+    @AppStorage("tileVariants") private var tileVariants = true
+    @AppStorage("lightShade") private var lightShade = true
+    @AppStorage("mapAnim") private var mapAnim = true
     @Binding var pad: Int
     @Binding var swipeMode: Int
     let autoMore: Bool
@@ -91,6 +95,13 @@ struct SettingsSheet: View {
                                 Text("Items on the floor  \(Int((itemTileScale * 100).rounded()))%").scaledFont(15).foregroundColor(Palette.text)
                                 Slider(value: $itemTileScale, in: 0.4...1, step: 0.05)
                             })
+                            card(VStack(alignment: .leading, spacing: 6) {
+                                Text("Monster highlight  \(Int((monsterGlow * 100).rounded()))%").scaledFont(15).foregroundColor(Palette.text)
+                                Slider(value: $monsterGlow, in: 0...1, step: 0.05)
+                            })
+                            toggle("Varied floors and walls", "", $tileVariants)
+                            toggle("Show light level", "", $lightShade)
+                            toggle("Sparkles and target pulse", "", $mapAnim)
                         }
                         choice(UiText.dpad, UiText.dpadHint,
                                $pad, [(PadMode.off.rawValue, "Off"), (PadMode.docked.rawValue, "Beside status"), (PadMode.floating.rawValue, "Floating")])
