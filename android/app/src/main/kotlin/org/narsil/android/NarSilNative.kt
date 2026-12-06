@@ -155,6 +155,7 @@ object NarSilNative {
     const val TILE_ALERT = 1
     const val TILE_GLOW = 2
     const val TILE_RAGE = 4
+    const val TILE_ITEM = 8
     /** Rest: a number of turns, or REST_*. */
     @JvmStatic external fun nativeRequestRest(turnsOrMode: Int)
     const val REST_HP_AND_VOICE = -1

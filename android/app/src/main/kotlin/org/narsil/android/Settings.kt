@@ -54,6 +54,7 @@ class Settings(context: Context) {
     private val messageText = float("messageScale", 1f)
     private val itemText = float("itemScale", 1f)
     private val statusText = float("statusScale", 1f)
+    private val itemTile = float("itemTileScale", 1f)
     private val tapStrengthState = float("tapStrength", 1f)
     private val fightStrengthState = float("fightStrength", 1f)
     private val railState = float("layoutRail", LAYOUT_RAIL)
@@ -157,6 +158,8 @@ class Settings(context: Context) {
     /** MicroChasm tiles on the map (the game is told by NarSilNative.nativeSetTiles). */
     /** The panel's tabs always across the top of the screen (experimental). */
     var tabsOnTop: Boolean get() = topTabs.value; set(v) { topTabs.value = v; prefs.edit().putBoolean("tabsOnTop", v).apply() }
+    /** How large objects lie on the floor in tile mode, as a fraction of the cell (1 = full size). */
+    var itemTileScale: Float get() = itemTile.floatValue; set(v) { itemTile.floatValue = v; save("itemTileScale", v) }
     /** Which tile set the map draws (an id from [Tilesets.available]). */
     var tileset: String get() = tileChoice.value; set(v) { tileChoice.value = v; prefs.edit().putString("tileset", v).apply() }
     var tiles: Boolean get() = tile.value; set(v) { tile.value = v; prefs.edit().putBoolean("tiles", v).apply(); NarSilNative.nativeSetTiles(v) }
@@ -251,12 +254,16 @@ fun OptionsSheet(settings: Settings, gamePalette: IntArray, autoMore: Boolean, a
                 }
                 val tilesets = tilesetList
                 if (settings.tiles && tilesets.size > 1) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         tilesets.forEach { set ->
                             FilterChip(selected = settings.tileset == set.id || (tilesets.none { it.id == settings.tileset } && set === tilesets.first()),
                                        onClick = { settings.tileset = set.id }, label = { Text(set.name) })
                         }
                     }
+                }
+                if (settings.tiles) {
+                    Label("Items on the floor  ${(settings.itemTileScale * 100).roundToInt()}%")
+                    Slider(settings.itemTileScale, { settings.itemTileScale = (it * 20).roundToInt() / 20f }, valueRange = 0.4f..1f)
                 }
                 Label(UiText.DPAD)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

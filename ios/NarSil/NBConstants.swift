@@ -122,6 +122,7 @@ enum NB {
     static let TILE_ALERT = 1
     static let TILE_GLOW = 2
     static let TILE_RAGE = 4
+    static let TILE_ITEM = 8
     static let PROMPT_NONE = 0
     static let PROMPT_ITEM = 1
     static let PROMPT_CHECK = 3

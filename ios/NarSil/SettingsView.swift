@@ -20,6 +20,8 @@ struct SettingsSheet: View {
     @Binding var panelTabs: Int
     @Binding var tabsOnTop: Bool
     @Binding var tiles: Bool
+    @Binding var tileset: String
+    @Binding var itemTileScale: Double
     @Binding var pad: Int
     @Binding var swipeMode: Int
     let autoMore: Bool
@@ -73,6 +75,23 @@ struct SettingsSheet: View {
                                [(TabStyle.iconsAndNames.rawValue, "Icons and names"), (TabStyle.iconsOnly.rawValue, "Icons"), (TabStyle.names.rawValue, "Names")])
                         toggle(UiText.tabsOnTop, UiText.tabsOnTopHint, $tabsOnTop)
                         toggle(UiText.tiles, UiText.tilesHint, $tiles)
+                        if tiles && Tilesets.available.count > 1 {
+                            card(VStack(alignment: .leading, spacing: 6) {
+                                Text("Tileset").scaledFont(15).foregroundColor(Palette.text)
+                                Picker("Tileset", selection: $tileset) {
+                                    ForEach(Tilesets.available, id: \.id) { set in
+                                        Text(set.name).tag(set.id)
+                                    }
+                                }
+                                .pickerStyle(.menu)
+                            })
+                        }
+                        if tiles {
+                            card(VStack(alignment: .leading, spacing: 6) {
+                                Text("Items on the floor  \(Int((itemTileScale * 100).rounded()))%").scaledFont(15).foregroundColor(Palette.text)
+                                Slider(value: $itemTileScale, in: 0.4...1, step: 0.05)
+                            })
+                        }
                         choice(UiText.dpad, UiText.dpadHint,
                                $pad, [(PadMode.off.rawValue, "Off"), (PadMode.docked.rawValue, "Beside status"), (PadMode.floating.rawValue, "Floating")])
                         choice(UiText.swipe, UiText.swipeHint,

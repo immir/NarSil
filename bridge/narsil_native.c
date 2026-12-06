@@ -507,7 +507,7 @@ static void build_map(void)
 			assert(a >= 0 && a < 0x10000);
 			game.work[(size_t)y * (size_t)cave->width + (size_t)x] = (map_cell){
 				.cp = (int32_t)c, .attr_flags = a | (cell_flags(&g, grid) << 16), .tile = t.fg, .tile_bg = t.bg,
-				.tile_flags = (t.alert ? NB_TILE_ALERT : 0) | (t.glow ? NB_TILE_GLOW : 0) | (t.rage ? NB_TILE_RAGE : 0),
+				.tile_flags = (t.alert ? NB_TILE_ALERT : 0) | (t.glow ? NB_TILE_GLOW : 0) | (t.rage ? NB_TILE_RAGE : 0) | (t.item ? NB_TILE_ITEM : 0),
 			};
 		}
 	}
@@ -1112,6 +1112,24 @@ bool native_service(bool at_prompt)
 			sword->modifiers[OBJ_MOD_STEALTH] = 1;
 			bool dummy = false;
 			floor_carry(cave, grid, sword, &dummy);
+			square_note_spot(cave, grid);
+		}
+		native_publish(at_prompt);
+		return false;
+	}
+	if (r.kind == REQ_TEST_CHEST && at_prompt && r.dir == 12) {
+		/* A flavoured potion on every open floor grid beside the player (to see which tile it gets). */
+		const struct object_kind *potion = NULL;
+		for (int k = 1; k < z_info->k_max && !potion; k++)
+			if (k_info[k].tval == TV_POTION && k_info[k].flavor) potion = &k_info[k];
+		assert(potion);
+		for (int dir = 1; dir <= 9; dir++) {
+			const struct loc grid = loc_sum(player->grid, ddgrid[dir]);
+			if (dir == 5 || !square_isopen(cave, grid) || square_object(cave, grid)) continue;
+			struct object *obj = object_new();
+			object_prep(obj, (struct object_kind *)potion, 5, RANDOMISE);
+			bool dummy = false;
+			floor_carry(cave, grid, obj, &dummy);
 			square_note_spot(cave, grid);
 		}
 		native_publish(at_prompt);

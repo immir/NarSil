@@ -33,11 +33,11 @@ import org.narsil.android.NarSilNative as N
  */
 @SuppressLint("ViewConstructor")
 class MapView(context: Context, private val state: GameState, private val router: KeyRouter,
-              private val swipeMode: () -> Int, private val tiles: () -> Boolean, private val tileset: () -> String,
+              private val swipeMode: () -> Int, private val tiles: () -> Boolean, private val tileset: () -> String, private val itemScale: () -> Float,
               private val padShown: () -> Boolean) : View(context) {
     init { contentDescription = "Dungeon map. Tap a square to preview the path, tap it again to walk there. Long-press to describe what is there." }
     private val painter = GlyphPainter(context, state::colour)
-    /** The chosen tile set's sheet (see Tilesets), reloaded when the choice changes; drawn unsmoothed at 16 pixels, smoothed above. */
+    /** The chosen tile set's sheet (see Tilesets), reloaded when the choice changes. */
     private var sheetId = ""
     private var tileSheet: Bitmap? = null
     /** The sheet tinted as Sil-Q tints it while the player rages: each pixel's luma becomes (1, 0.3, 0.3) of it. */
@@ -45,10 +45,13 @@ class MapView(context: Context, private val state: GameState, private val router
     private fun refreshSheet() {
         val id = tileset()
         if (id == sheetId) return
+        val firstSheet = sheetId.isEmpty()
         sheetId = id
         val src = Tilesets.load(context, id)
+        if (firstSheet && src != null && cellHeightPx == DEFAULT_CELL_DP * density) cellHeightPx = TILE_CELL_DP * density
         tileSheet = src
-        tilePaint.isFilterBitmap = src != null && src.width / Tilesets.COLS > 16
+        tilePaint.isFilterBitmap = src != null && src.width / Tilesets.COLS > 16 &&
+            id !in setOf("iron-and-ash", "elven-manuscript")
         rageSheet = src?.let {
             val luma = floatArrayOf(0.299f, 0.587f, 0.114f, 0f, 0f)
             val dim = luma.map { it * 0.3f }.toFloatArray()
@@ -213,7 +216,14 @@ class MapView(context: Context, private val state: GameState, private val router
                 val flags = map[i + 4]
                 val cellSheet = if (flags and N.TILE_RAGE != 0) rageSheet ?: sheet else sheet
                 if (bg >= 0 && bg != tile) drawTile(canvas, cellSheet, bg)
-                drawTile(canvas, cellSheet, tile)
+                if (flags and N.TILE_ITEM != 0) {
+                    val s = itemScale()
+                    val l = tileDst.left; val t = tileDst.top; val r = tileDst.right; val b = tileDst.bottom
+                    val inset = (r - l) * (1 - s) / 2
+                    tileDst.set(l + inset, t + inset, r - inset, b - inset)
+                    drawTile(canvas, cellSheet, tile)
+                    tileDst.set(l, t, r, b)
+                } else drawTile(canvas, cellSheet, tile)
                 if (flags and N.TILE_ALERT != 0) drawTile(canvas, cellSheet, state.meta[N.META_TILE_ALERT])
                 if (flags and N.TILE_GLOW != 0) drawTile(canvas, cellSheet, state.meta[N.META_TILE_GLOW])
             } else {
@@ -420,7 +430,8 @@ class MapView(context: Context, private val state: GameState, private val router
     private companion object {
         const val FLASH_MS = 180L
         const val DEFAULT_CELL_DP = 22f
+        const val TILE_CELL_DP = 34f  /* tiles carry detail the letters don't, so start closer */
         const val MIN_CELL_DP = 8f
-        const val MAX_CELL_DP = 64f
+        const val MAX_CELL_DP = 128f
     }
 }

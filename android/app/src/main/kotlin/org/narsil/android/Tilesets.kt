@@ -12,7 +12,8 @@ import android.graphics.BitmapFactory
 object Tilesets {
     const val COLS = 32
     const val DEFAULT = "microchasm"
-    private val NAMES = mapOf("microchasm" to "MicroChasm", "narsil" to "NarSil flat")
+    private val NAMES = mapOf("microchasm" to "MicroChasm", "narsil" to "NarSil flat",
+        "iron-and-ash" to "Iron and Ash", "elven-manuscript" to "Elven Manuscript")
     private val SHEET = Regex("""(?i).+\.(png|webp)""")
 
     data class Set(val id: String, val name: String, val asset: String)

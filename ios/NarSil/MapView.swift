@@ -18,6 +18,8 @@ struct MapView: UIViewRepresentable {
     let handle: MapHandle
     var swipeMode: Int
     var tiles: Bool
+    var tileset: String
+    var itemScale: Double
     var padShown: Bool
 
     func makeUIView(context: Context) -> MapUIView {
@@ -29,6 +31,8 @@ struct MapView: UIViewRepresentable {
     func updateUIView(_ v: MapUIView, context: Context) {
         v.swipeMode = SwipeMode(rawValue: swipeMode) ?? .step
         v.tilesWanted = tiles
+        v.tileset = tileset
+        v.itemScale = CGFloat(itemScale)
         v.padShown = padShown
         v.mapChanged()
     }
@@ -43,10 +47,21 @@ final class MapUIView: UIView {
     var padShown = false { didSet { if oldValue != padShown { setNeedsDisplay() } } }
     var tilesWanted = false { didSet { if oldValue != tilesWanted { setNeedsDisplay() } } }
 
-    private let tileSheet: UIImage? = UIImage(contentsOfFile: GameLauncher.libDir.appendingPathComponent("tiles/microchasm/16x16.png").path)
+    var itemScale: CGFloat = 1 { didSet { if oldValue != itemScale { setNeedsDisplay() } } }
+    var tileset = "" {
+        didSet {
+            guard oldValue != tileset else { return }
+            tileSheet = Tilesets.load(tileset)
+            tileCache.removeAll()
+            rageSheet = makeRageSheet()
+            setNeedsDisplay()
+        }
+    }
+    private var tileSheet: UIImage?
     private var tileCache = [Int: UIImage]()
     /// The sheet tinted as Sil-Q tints it while the player rages: each pixel's luma becomes (1, 0.3, 0.3) of it.
-    private lazy var rageSheet: CGImage? = {
+    private var rageSheet: CGImage?
+    private func makeRageSheet() -> CGImage? {
         guard let src = tileSheet?.cgImage else { return nil }
         let w = src.width, h = src.height
         guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 4 * w,
@@ -61,8 +76,8 @@ final class MapUIView: UIView {
             px[i + 2] = UInt8(luma * 3 / 10)
         }
         return ctx.makeImage()
-    }()
-    private let tilePx: CGFloat = 16
+    }
+    private var tilePx: CGFloat { CGFloat((tileSheet?.cgImage?.width ?? 512) / 32) }
     private var tilesOn: Bool { tilesWanted && tileSheet != nil }
     private var cellW: CGFloat { tilesOn ? painter.cellH : painter.cellW }
     private var cellH: CGFloat { painter.cellH }
@@ -203,7 +218,7 @@ final class MapUIView: UIView {
         guard x0 <= x1, y0 <= y1 else { return }
         let map = game.map
         let sheet = tilesOn
-        ctx.interpolationQuality = .none
+        ctx.interpolationQuality = tilePx > 16 && tileset != "iron-and-ash" && tileset != "elven-manuscript" ? .default : .none
         for y in y0...y1 {
             for x in x0...x1 {
                 let i = NB.MAP_CELL_INTS * (y * w + x)
@@ -215,7 +230,7 @@ final class MapUIView: UIView {
                     let flags = Int(map[i + 4])
                     let rage = flags & NB.TILE_RAGE != 0
                     if bg >= 0 && bg != tile { drawTile(bg, in: r, rage: rage) }
-                    drawTile(tile, in: r, rage: rage)
+                    drawTile(tile, in: flags & NB.TILE_ITEM != 0 ? r.insetBy(dx: r.width * (1 - itemScale) / 2, dy: r.height * (1 - itemScale) / 2) : r, rage: rage)
                     if flags & NB.TILE_ALERT != 0 { drawTile(Int(meta[NB.META_TILE_ALERT]), in: r, rage: rage) }
                     if flags & NB.TILE_GLOW != 0 { drawTile(Int(meta[NB.META_TILE_GLOW]), in: r, rage: rage) }
                 } else {

@@ -406,6 +406,8 @@ bool prefs_save(const char *path, void (*dump)(ang_file *), const char *title)
 /**
  * Load another file.
  */
+static bool process_pref_file_named(const char *path, bool quiet, bool user);
+
 static enum parser_error parse_prefs_load(struct parser *p)
 {
 	struct prefs_data *d = parser_priv(p);
@@ -415,7 +417,16 @@ static enum parser_error parse_prefs_load(struct parser *p)
 	if (d->bypass) return PARSE_ERROR_NONE;
 
 	file = parser_getstr(p, "file");
-	(void)process_pref_file(file, true, d->user);
+	if (!process_pref_file(file, true, d->user) && use_graphics) {
+		/* A graphics pref file's includes (flavours, player tiles) sit beside it in the tile set's folder */
+		const graphics_mode *mode = get_graphics_mode(use_graphics);
+		char buf[2014];
+
+		if (mode) {
+			path_build(buf, sizeof buf, mode->path, file);
+			(void)process_pref_file_named(buf, true, d->user);
+		}
+	}
 
 	return PARSE_ERROR_NONE;
 }

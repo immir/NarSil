@@ -247,7 +247,8 @@ uint64_t nb_map_generation(void);
  * when tiles are off (nb_set_tiles), the terrain tile beneath it (tiles are transparent), and
  * NB_TILE_* bits: draw the alert / glow overlay tile (NB_META_TILE_*) on top.
  */
-enum { NB_MAP_CELL_INTS = 5, NB_TILE_ALERT = 1, NB_TILE_GLOW = 2, NB_TILE_RAGE = 4 /* the player rages: draw the cell's tiles tinted red, as Sil-Q does */ };
+enum { NB_MAP_CELL_INTS = 5, NB_TILE_ALERT = 1, NB_TILE_GLOW = 2, NB_TILE_RAGE = 4 /* the player rages: draw the cell's tiles tinted red, as Sil-Q does */,
+	NB_TILE_ITEM = 8 /* the cell's tile is an object on the floor: apps may draw it smaller than the terrain */ };
 
 /* Draw the map with tiles as well (any thread); the next map snapshot has them. */
 void nb_set_tiles(bool on);

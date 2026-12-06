@@ -13,7 +13,7 @@ internal val TOUCH_GUIDE: List<Pair<String, List<String>>> = listOf(
         "Pinch to zoom; drag with two fingers to look around. The view follows you again once you move.",
         "☰ → Map zooms out to fit the whole level; tap it again, or just move, to zoom back.",
         "Options → Colours picks a colour theme (Bright is the default; Original is the game's own palette; Solarized, Dracula, Gruvbox and High contrast are the others). Dark blues and reds are lifted so they read on black.",
-        "Options → Tiles on the map swaps the letters for MicroChasm's pictures. Only the map changes; lists and menus keep the letters.",
+        "Options → Tiles on the map swaps the letters for pictures. Only the map changes; lists and menus keep the letters.",
     ),
     "The d-pad" to listOf(
         "Tap an arrow to step; hold it to run.",
@@ -83,7 +83,7 @@ internal object UiText {
     const val TABS_ON_TOP = "Panel tabs along the top"
     const val TABS_ON_TOP_HINT = "The seven tabs always across the top of the screen, each opening its screen at once; tap the open tab to close it.  The panel then fills a portrait screen below them (in landscape, part of the width), and its own tab row, ✕ and the panel button go.  Experimental."
     const val TILES = "Tiles on the map"
-    const val TILES_HINT = "MicroChasm's pictures instead of letters. Lists and menus keep the letters."
+    const val TILES_HINT = "Pictures instead of letters on the map. Lists and menus keep the letters."
     const val DPAD = "D-pad"
     const val DPAD_HINT = "Tap a key to step; hold it, or drag from the centre key towards it, to run.  Centre: tap to wait, hold to rest; on a floating pad hold the centre then drag to move it.  Beside status sits under the status in portrait and in the side column in landscape."
     const val SWIPE = "Swipe on the map"

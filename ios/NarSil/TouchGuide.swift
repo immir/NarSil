@@ -11,7 +11,7 @@ let touchGuide: [(String, [String])] = [
         "Pinch to zoom; drag with two fingers to look around. The view follows you again once you move.",
         "☰ → Map zooms out to fit the whole level; tap it again, or just move, to zoom back.",
         "Options → Colours picks a colour theme (Bright is the default; Original is the game's own palette; Solarized, Dracula, Gruvbox and High contrast are the others). Dark blues and reds are lifted so they read on black.",
-        "Options → Tiles on the map swaps the letters for MicroChasm's pictures. Only the map changes; lists and menus keep the letters.",
+        "Options → Tiles on the map swaps the letters for pictures. Only the map changes; lists and menus keep the letters.",
     ]),
     ("The d-pad", [
         "Tap an arrow to step; hold it to run.",
@@ -82,7 +82,7 @@ enum UiText {
     static let tabsOnTop = "Panel tabs along the top"
     static let tabsOnTopHint = "The seven tabs always across the top of the screen, each opening its screen at once; tap the open tab to close it.  The panel then fills a portrait screen below them (in landscape, part of the width), and its own tab row, ✕ and the panel button go.  Experimental."
     static let tiles = "Tiles on the map"
-    static let tilesHint = "MicroChasm's pictures instead of letters. Lists and menus keep the letters."
+    static let tilesHint = "Pictures instead of letters on the map. Lists and menus keep the letters."
     static let dpad = "D-pad"
     static let dpadHint = "Tap a key to step; hold it, or drag from the centre key towards it, to run.  Centre: tap to wait, hold to rest; on a floating pad hold the centre then drag to move it.  Beside status sits under the status in portrait and in the side column in landscape."
     static let swipe = "Swipe on the map"

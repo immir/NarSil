@@ -6,6 +6,8 @@ import SwiftUI
 struct RootView: View {
     @EnvironmentObject var game: GameState
     @AppStorage("tiles") private var tiles = false
+    @AppStorage("tileset") private var tileset = "microchasm"
+    @AppStorage("itemTileScale") private var itemTileScale = 1.0
     @AppStorage("swipeMode") private var swipeMode = SwipeMode.initial
     @State private var showMore = false
     @State private var showRest = false
@@ -154,7 +156,7 @@ struct RootView: View {
             MessageStrip(game: game, height: CGFloat(layoutMsgP) * height, onPanel: { Trace.log("panel.request", ("via", "button")); Native.requestAction(NB.ACT_PANEL) }, panelButton: !tabsOnTop, onMessages: { Trace.log("messages.open", ("via", "strip")); showMessages = true }).textScale(messageScale)
             /* Dragged: the message area's height. */
             if layoutMode { ResizeHandle(horizontalBar: true) { dy in layoutMsgP = LayoutPresets.clamp(layoutMsgP + Double(dy / height), 0.05, 0.4) } }
-            MapView(game: game, handle: map, swipeMode: swipeMode, tiles: tiles, padShown: pad != PadMode.off.rawValue).overlay(floatingPad).overlay(alignment: .top) { layoutBar }
+            MapView(game: game, handle: map, swipeMode: swipeMode, tiles: tiles, tileset: tileset, itemScale: itemTileScale, padShown: pad != PadMode.off.rawValue).overlay(floatingPad).overlay(alignment: .top) { layoutBar }
             if docked {
                 /* Dragged: the height of this section; the d-pad grows with it, and the status scrolls if it no longer fits. */
                 if layoutMode {
@@ -218,7 +220,7 @@ struct RootView: View {
             MessageStrip(game: game, height: CGFloat(layoutMsgL) * height, onPanel: { Trace.log("panel.request", ("via", "button")); Native.requestAction(NB.ACT_PANEL) }, panelButton: !tabsOnTop, onMessages: { Trace.log("messages.open", ("via", "strip")); showMessages = true }).textScale(messageScale)
             /* Dragged: the message area's height. */
             if layoutMode { ResizeHandle(horizontalBar: true) { dy in layoutMsgL = LayoutPresets.clamp(layoutMsgL + Double(dy / height), 0.05, 0.4) } }
-            MapView(game: game, handle: map, swipeMode: swipeMode, tiles: tiles, padShown: pad != PadMode.off.rawValue).overlay(floatingPad).overlay(alignment: .top) { layoutBar }
+            MapView(game: game, handle: map, swipeMode: swipeMode, tiles: tiles, tileset: tileset, itemScale: itemTileScale, padShown: pad != PadMode.off.rawValue).overlay(floatingPad).overlay(alignment: .top) { layoutBar }
             promptBar
         }
     }
@@ -336,7 +338,7 @@ struct RootView: View {
             }
         }
         if showSettings { SettingsSheet(buttonScale: $buttonScale, messageScale: $messageScale, itemScale: $itemScale, statusScale: $statusScale,
-                          theme: $theme, gamePalette: game.gamePalette, panelTabs: $panelTabs, tabsOnTop: $tabsOnTop, tiles: $tiles, pad: $pad, swipeMode: $swipeMode,
+                          theme: $theme, gamePalette: game.gamePalette, panelTabs: $panelTabs, tabsOnTop: $tabsOnTop, tiles: $tiles, tileset: $tileset, itemTileScale: $itemTileScale, pad: $pad, swipeMode: $swipeMode,
                           autoMore: game.status.autoMore, autoMoreEnabled: true, onAutoMore: Native.setAutoMore,
                           itemDetails: $itemDetails, lowHealthBuzz: $lowHealthBuzz, combatBuzz: $combatBuzz, tapBuzz: $tapBuzz, tapStrength: $tapStrength, fightStrength: $fightStrength, traceUsage: $traceUsage, scumming: $scumming,
                           onExportSave: { Task { if let url = await Saves.export() { ShareSheet.present([url]) } else { say(Saves.cantSave) } } },

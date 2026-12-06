@@ -386,8 +386,8 @@ static int run_token(const char *tok)
 	}
 	if (strcmp(tok, "@chest") == 0 || strcmp(tok, "@trapchest") == 0 || strcmp(tok, "@pile") == 0
 		|| strcmp(tok, "@ego") == 0 || strcmp(tok, "@specials") == 0 || strcmp(tok, "@skeleton") == 0 || strcmp(tok, "@orc") == 0
-		|| strcmp(tok, "@rage") == 0 || strcmp(tok, "@arrows") == 0 || strcmp(tok, "@hurt") == 0 || strcmp(tok, "@sword") == 0 || strcmp(tok, "@bow") == 0) {
-		nb_test_chest(strcmp(tok, "@bow") == 0 ? 11 : strcmp(tok, "@sword") == 0 ? 10 : strcmp(tok, "@hurt") == 0 ? 9 : strcmp(tok, "@arrows") == 0 ? 8 : strcmp(tok, "@orc") == 0 ? 7 : strcmp(tok, "@rage") == 0 ? 6 : strcmp(tok, "@skeleton") == 0 ? 5 : strcmp(tok, "@specials") == 0 ? 4 : strcmp(tok, "@ego") == 0 ? 3 : tok[1] == 'c' ? 0 : tok[1] == 't' ? 1 : 2);
+		|| strcmp(tok, "@potion") == 0 || strcmp(tok, "@rage") == 0 || strcmp(tok, "@arrows") == 0 || strcmp(tok, "@hurt") == 0 || strcmp(tok, "@sword") == 0 || strcmp(tok, "@bow") == 0) {
+		nb_test_chest(strcmp(tok, "@potion") == 0 ? 12 : strcmp(tok, "@bow") == 0 ? 11 : strcmp(tok, "@sword") == 0 ? 10 : strcmp(tok, "@hurt") == 0 ? 9 : strcmp(tok, "@arrows") == 0 ? 8 : strcmp(tok, "@orc") == 0 ? 7 : strcmp(tok, "@rage") == 0 ? 6 : strcmp(tok, "@skeleton") == 0 ? 5 : strcmp(tok, "@specials") == 0 ? 4 : strcmp(tok, "@ego") == 0 ? 3 : tok[1] == 'c' ? 0 : tok[1] == 't' ? 1 : 2);
 		return settle() ? 0 : 1;
 	}
 	if (sscanf(tok, "@details=%d%c", &mx, &tail) == 1) {
@@ -455,6 +455,12 @@ static int run_token(const char *tok)
 		printf("player tile %d,%d\n", tile < 0 ? -1 : tile >> 8, tile < 0 ? -1 : tile & 0xFF);
 		printf("player terrain tile %d,%d overlays %d,%d\n", bg < 0 ? -1 : bg >> 8, bg < 0 ? -1 : bg & 0xFF,
 			meta[NB_META_TILE_ALERT], meta[NB_META_TILE_GLOW]);
+		for (int dir = 1; dir <= 9 && on_map; dir++) {
+			const int nx = px + ((dir - 1) % 3) - 1, ny = py + 1 - ((dir - 1) / 3);
+			if (dir == 5 || nx < 0 || ny < 0 || (size_t)nx >= w || (size_t)ny >= h) continue;
+			const int32_t *c = cells + NB_MAP_CELL_INTS * ((size_t)ny * w + (size_t)nx);
+			if (c[0] == (int32_t)'!') printf("potion glyph at dir %d tile %d,%d terrain %d,%d\n", dir, c[2] < 0 ? -1 : c[2] >> 8, c[2] < 0 ? -1 : c[2] & 0xFF, c[3] < 0 ? -1 : c[3] >> 8, c[3] < 0 ? -1 : c[3] & 0xFF);
+		}
 		const int32_t tile_flags = on_map ? cells[NB_MAP_CELL_INTS * ((size_t)py * w + (size_t)px) + 4] : 0;
 		if (tile_flags) printf("player tile flags %d\n", tile_flags);  /* only when set: the NarSil baseline predates it */
 		free(cells);

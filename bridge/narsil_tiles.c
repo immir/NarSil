@@ -176,5 +176,6 @@ bool native_tile(const struct grid_data *grid, struct native_tile_cell *out)
 	out->alert = (a & GRAPHICS_ALERT_MASK) != 0;
 	out->glow = (a & GRAPHICS_GLOW_MASK) != 0;
 	out->rage = ((a | ta) & GRAPHICS_RAGE_MASK) != 0;
+	out->item = g.first_kind != NULL && g.m_idx == 0 && !g.is_player && !g.hallucinate;
 	return true;
 }
