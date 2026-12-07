@@ -49,7 +49,7 @@ def mapped_cells(pref, seen=None, kinds=KINDS):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("style", choices=("iron-and-ash", "elven-manuscript", "painted-legend"))
+    parser.add_argument("style", choices=("iron-and-ash", "elven-manuscript", "painted-legend", "spirit-haunted"))
     parser.add_argument("game", choices=("narsil", "silq"))
     parser.add_argument("output", type=Path)
     parser.add_argument("--complete", action="store_true", help="require artwork for every mapped cell")

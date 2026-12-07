@@ -9,6 +9,7 @@ Graphical tile sets for the NarSil apps (Android and iOS).  One folder per set; 
 | `iron-and-ash/` | Dark stone, iron and ember pixel art. | 64 px |
 | `elven-manuscript/` | Illuminated elven manuscript pixel art. | 64 px |
 | `painted-legend/` | Ink-and-watercolor storybook art, with flat wall textures. | 64 px |
+| `spirit-haunted/` | Cool slate, mist and hand-drawn animation-inspired figures. | 64 px |
 
 `microchasm/` also holds `graf-mcm.prf` (the mapping, below) and `flvr-mcm.prf` (ring/potion/etc. flavours).
 These are copies for reference and design work; the game reads the sets from `lib-silq/tiles/` (NarSil-Q) and
@@ -71,8 +72,8 @@ re-using one.
 1. Put the sheet in `lib-silq/tiles/<id>/` (NarSil-Q) and/or `lib/tiles/<id>/` (NarSil).  `<id>` is the folder
    name; give it a display name in `Tilesets.kt` (`NAMES`).
 2. Rebuild: `android/gradlew assembleRelease` (Android bundles `tiles/**` from `lib-silq`; the base `lib`
-   bundles MicroChasm and the three named sets; extend `syncGameData` for other sets).
-3. iOS: `ios/xtool-prepare.sh` and `ios/project.yml` bundle MicroChasm and the three named sets.
+   bundles MicroChasm and the named sets; extend `syncGameData` for other sets).
+3. iOS: `ios/xtool-prepare.sh` and `ios/project.yml` bundle MicroChasm and the named sets.
 
 ## narsil-flat
 
@@ -121,6 +122,14 @@ be repeated on any side of a room; doors and stairs retain some depth cues.
 The initial design studies are in `tolkien/`. To rebuild a finished atlas, use
 `build-atlas.py painted-legend narsil ... --complete` or select `silq` for the
 Sil-Q mappings and artwork overrides.
+
+## Spirit-Haunted
+
+`spirit-haunted/` uses the same 64×64 sheet and game-specific override format.
+The full-bleed, flat masonry supports walls around rooms; doorways retain depth
+cues, so their perspective is an artistic compromise. The original concept is in
+`concepts/mononoke-spirit-haunted.png`. Build each game's atlas using
+`build-atlas.py spirit-haunted narsil ... --complete` or `silq`.
 
 ## Autotiles (chasms, planned)
 

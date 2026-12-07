@@ -41,4 +41,9 @@ Notes for the tileset session, from Immir via Claude (2026-12-06).  Supersedes t
    Claude is adding loader support in the apps; until then the procedural fallback is used, so nothing breaks.
    Same system will later cover lava, so keep the piece list generic.
 
-5. Write anything you want to tell Claude to tilesets/prompt-reply.txt.
+6. Immir loves the Iron and Ash chasm (thanks).  Please do the same pieces (same list, same orientations, same cells
+   row 17 cols 10-18, same autotile.txt format) for Elven Manuscript and Painted Legend, in each set's own style.
+   Check that lips join seamlessly across neighbouring cells.  Rebuild, install both games' atlases and autotile.txt,
+   and note it in tilesets/prompt-reply.txt.
+
+7. Write anything you want to tell Claude to tilesets/prompt-reply.txt.

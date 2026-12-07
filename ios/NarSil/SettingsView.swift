@@ -25,6 +25,8 @@ struct SettingsSheet: View {
     @AppStorage("monsterGlow") private var monsterGlow = 0.6
     @AppStorage("tileVariants") private var tileVariants = true
     @AppStorage("lightShade") private var lightShade = true
+    @AppStorage("lightStrength") private var lightStrength = 0.6
+    @AppStorage("torchGlow") private var torchGlow = 0.5
     @AppStorage("mapAnim") private var mapAnim = true
     @Binding var pad: Int
     @Binding var swipeMode: Int
@@ -101,6 +103,14 @@ struct SettingsSheet: View {
                             })
                             toggle("Varied floors and walls", "", $tileVariants)
                             toggle("Show light level", "", $lightShade)
+                            if lightShade {
+                                card(VStack(alignment: .leading, spacing: 6) {
+                                    Text("Light darkness  \(Int((lightStrength * 100).rounded()))%").scaledFont(15).foregroundColor(Palette.text)
+                                    Slider(value: $lightStrength, in: 0...1, step: 0.05)
+                                    Text("Torchlight glow  \(Int((torchGlow * 100).rounded()))%").scaledFont(15).foregroundColor(Palette.text)
+                                    Slider(value: $torchGlow, in: 0...1, step: 0.05)
+                                })
+                            }
                             toggle("Sparkles and target pulse", "", $mapAnim)
                         }
                         choice(UiText.dpad, UiText.dpadHint,

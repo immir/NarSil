@@ -57,6 +57,8 @@ class Settings(context: Context) {
     private val itemTile = float("itemTileScale", 1f)
     private val animOn = mutableStateOf(prefs.getBoolean("mapAnim", true))
     private val varyOn = mutableStateOf(prefs.getBoolean("tileVariants", true))
+    private val torchAmount = float("torchGlow", 0.5f)
+    private val lightAmount = float("lightStrength", 0.6f)
     private val lightOn = mutableStateOf(prefs.getBoolean("lightShade", true))
     private val monGlow = float("monsterGlow", 0.6f)
     private val tapStrengthState = float("tapStrength", 1f)
@@ -165,6 +167,8 @@ class Settings(context: Context) {
     /** How large objects lie on the floor in tile mode, as a fraction of the cell (1 = full size). */
     var mapAnimations: Boolean get() = animOn.value; set(v) { animOn.value = v; prefs.edit().putBoolean("mapAnim", v).apply() }
     var tileVariants: Boolean get() = varyOn.value; set(v) { varyOn.value = v; prefs.edit().putBoolean("tileVariants", v).apply() }
+    var torchGlow: Float get() = torchAmount.floatValue; set(v) { torchAmount.floatValue = v; save("torchGlow", v) }
+    var lightStrength: Float get() = lightAmount.floatValue; set(v) { lightAmount.floatValue = v; save("lightStrength", v) }
     var lightShading: Boolean get() = lightOn.value; set(v) { lightOn.value = v; prefs.edit().putBoolean("lightShade", v).apply() }
     var monsterGlow: Float get() = monGlow.floatValue; set(v) { monGlow.floatValue = v; save("monsterGlow", v) }
     var itemTileScale: Float get() = itemTile.floatValue; set(v) { itemTile.floatValue = v; save("itemTileScale", v) }
@@ -281,6 +285,12 @@ fun OptionsSheet(settings: Settings, gamePalette: IntArray, autoMore: Boolean, a
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f)) { Label("Show light level") }
                         Switch(settings.lightShading, { settings.lightShading = it })
+                    }
+                    if (settings.lightShading) {
+                        Label("Light darkness  ${(settings.lightStrength * 100).roundToInt()}%")
+                        Slider(settings.lightStrength, { settings.lightStrength = (it * 20).roundToInt() / 20f })
+                        Label("Torchlight glow  ${(settings.torchGlow * 100).roundToInt()}%")
+                        Slider(settings.torchGlow, { settings.torchGlow = (it * 20).roundToInt() / 20f })
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f)) { Label("Sparkles and target pulse") }

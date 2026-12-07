@@ -248,7 +248,7 @@ uint64_t nb_map_generation(void);
  * NB_TILE_* bits: draw the alert / glow overlay tile (NB_META_TILE_*) on top.
  */
 enum { NB_MAP_CELL_INTS = 5, NB_TILE_ALERT = 1, NB_TILE_GLOW = 2, NB_TILE_RAGE = 4 /* the player rages: draw the cell's tiles tinted red, as Sil-Q does */,
-	NB_TILE_TORCH = 8192, /* lit by the player's own light (it flickers), not by a lit room */
+	NB_TILE_TORCH = 8192, /* in view and within the radius of the player's own light (apps flicker it) */
 	NB_TILE_CHASM = 4096, /* the terrain is a chasm: apps may draw the void themselves, joining neighbouring cells */
 	NB_TILE_SEEN = 2048, /* the player can see the cell now (else it is remembered); bits 8-10 hold its light level 0-7 */
 	NB_TILE_LIGHT_SHIFT = 8,

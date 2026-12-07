@@ -40,7 +40,7 @@ import org.narsil.android.NarSilNative as N
  */
 @SuppressLint("ViewConstructor")
 class MapView(context: Context, private val state: GameState, private val router: KeyRouter,
-              private val swipeMode: () -> Int, private val tiles: () -> Boolean, private val tileset: () -> String, private val itemScale: () -> Float, private val monsterGlow: () -> Float, private val mapAnim: () -> Boolean, private val variants: () -> Boolean, private val lightShade: () -> Boolean,
+              private val swipeMode: () -> Int, private val tiles: () -> Boolean, private val tileset: () -> String, private val itemScale: () -> Float, private val monsterGlow: () -> Float, private val mapAnim: () -> Boolean, private val variants: () -> Boolean, private val lightShade: () -> Boolean, private val lightStrength: () -> Float, private val torchGlow: () -> Float,
               private val padShown: () -> Boolean) : View(context) {
     init { contentDescription = "Dungeon map. Tap a square to preview the path, tap it again to walk there. Long-press to describe what is there." }
     private val painter = GlyphPainter(context, state::colour)
@@ -60,7 +60,7 @@ class MapView(context: Context, private val state: GameState, private val router
         tileSheet = src
         autotiles = Tilesets.autotiles(context, id)
         tilePaint.isFilterBitmap = src != null && src.width / Tilesets.COLS > 16 &&
-            id !in setOf("iron-and-ash", "elven-manuscript")
+            id !in setOf("iron-and-ash", "elven-manuscript", "spirit-haunted")
         rageSheet = src?.let {
             val luma = floatArrayOf(0.299f, 0.587f, 0.114f, 0f, 0f)
             val dim = luma.map { it * 0.3f }.toFloatArray()
@@ -272,29 +272,39 @@ class MapView(context: Context, private val state: GameState, private val router
 
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    /** Colour filters by [variant shade 0-3 or 4 = none][light 0-5 in view, 6 = remembered, 7 = off][flicker 0-5]. */
-    private val tintFilters = Array(5) { v -> Array(8) { l -> Array(6) { fl ->
+    /** Colour filters by [variant shade 0-3 or 4 = none][light 0-5 in view, 6 = remembered, 7 = off][flicker 0-5], at one darkness strength. */
+    private fun buildFilters(strength: Float, glow: Float) = Array(5) { v -> Array(8) { l -> Array(7) { fl ->
         val base = if (v == 4) 255f else 255f - v * 7
-        val flick = 0.9f + 0.04f * fl
+        val flick = if (fl == 6) 1f else 0.95f + 0.01f * fl
+        /* 1 = full brightness; strength pulls each step's darkness in proportion */
+        fun ease(f: Float) = 1f - strength * (1f - f)
         val (r, g, b) = when {
             l == 7 -> Triple(1f, 1f, 1f)
-            l == 6 -> Triple(0.34f, 0.36f, 0.48f)
+            l == 6 -> Triple(ease(0.34f), ease(0.36f), ease(0.48f))
             else -> {
-                val f = floatArrayOf(0.30f, 0.50f, 0.75f, 1.0f)[minOf(l, 3)] * (if (l in 1..3) flick else 1f)
+                val f = ease(floatArrayOf(0.30f, 0.50f, 0.75f, 1.0f)[minOf(l, 3)]) * (if (l in 1..3) flick else 1f)
                 val warm = minOf(l, 3) / 3f
                 Triple(f, f * (1f - 0.08f * warm), f * (1f - 0.28f * warm))
             }
         }
-        LightingColorFilter(Color.rgb(minOf(255f, base * r).toInt(), minOf(255f, base * g).toInt(), minOf(255f, base * b).toInt()), 0)
+        /* torch-lit cells (fl < 6) also get a warm additive lift, so the light is brighter than plain floor, and it flickers */
+        val lift = if (fl < 6 && l in 1..5) glow * minOf(l, 3) / 3f * (0.82f + 0.036f * fl) else 0f
+        LightingColorFilter(Color.rgb(minOf(255f, base * r).toInt(), minOf(255f, base * g).toInt(), minOf(255f, base * b).toInt()),
+            Color.rgb((70 * lift).toInt().coerceIn(0, 255), (42 * lift).toInt().coerceIn(0, 255), (14 * lift).toInt().coerceIn(0, 255)))
     } } }
+    private var filterStep = -1
+    private var tintFilters = buildFilters(0.6f, 0.5f)
 
     private fun filterFor(v: Int, flags: Int, x: Int, y: Int): ColorFilter {
+        val step = (lightStrength() * 20).toInt() * 32 + (torchGlow() * 20).toInt()
+        if (step != filterStep) { filterStep = step; tintFilters = buildFilters(step / 32 / 20f, step % 32 / 20f) }
         val li = lightIndex(flags)
-        var fl = 2
+        var fl = 6
         if (flags and N.TILE_TORCH != 0 && mapAnim()) {
             ticking = true
-            val ph = (cellHash(x, y) and 0xff) * 0.04
-            fl = ((sin(flickerTime * 7.0 + ph) * 0.6 + sin(flickerTime * 12.7 + ph * 2) * 0.4 + 1.0) * 2.5).toInt().coerceIn(0, 5)
+            /* slow, with a phase that drifts smoothly across the map so the light ripples rather than shimmers */
+            val ph = x * 0.3 + y * 0.22 + (cellHash(x, y) and 0xff) * 0.002
+            fl = ((sin(flickerTime * 1.7 + ph) * 0.65 + sin(flickerTime * 2.9 + ph * 1.5) * 0.35 + 1.0) * 2.5).toInt().coerceIn(0, 5)
         }
         return tintFilters[v][li][fl]
     }

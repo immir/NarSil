@@ -681,8 +681,10 @@ echo "$out" | grep -qP '^#I\t0\ta\t44\t'
 echo "== tiles while raging: every tile is drawn tinted (NB_TILE_RAGE), as in Sil-Q"
 rm -rf "$work/data"
 out=$(run "${birth[@]}" @tiles @map @rage @map "${quit[@]}" 2>/dev/null)
-[ "$(echo "$out" | grep -c '^player tile flags')" = 1 ]  # none before the rage
-(( $(echo "$out" | grep '^player tile flags' | cut -d' ' -f4) & 4 ))
+flags=$(echo "$out" | grep '^player tile flags' | cut -d' ' -f4)
+[ "$(echo "$flags" | wc -l)" = 2 ]  # the player's cell always has tile flags (monster, lighting) in tile mode
+(( !($(echo "$flags" | head -1) & 4) ))  # not tinted before the rage
+(( $(echo "$flags" | tail -1) & 4 ))
 
 echo "== tutorial from the welcome screen; it never saves over the player's own save"
 rm -rf "$work/data"

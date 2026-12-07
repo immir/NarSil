@@ -433,8 +433,8 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                     )
                     AndroidView(
-                        factory = { ctx -> MapView(ctx, state, router, { settings.swipeMode }, { settings.tiles }, { settings.tileset }, { settings.itemTileScale }, { settings.monsterGlow }, { settings.mapAnimations }, { settings.tileVariants }, { settings.lightShading }, { settings.dpad != Settings.DPAD_OFF }).also { mapView = it } },
-                        update = { it.visibility = if (state.mapMode) View.VISIBLE else View.GONE; if (settings.tiles) { settings.itemTileScale; settings.monsterGlow; settings.tileVariants; settings.lightShading; settings.mapAnimations; it.invalidate() } },
+                        factory = { ctx -> MapView(ctx, state, router, { settings.swipeMode }, { settings.tiles }, { settings.tileset }, { settings.itemTileScale }, { settings.monsterGlow }, { settings.mapAnimations }, { settings.tileVariants }, { settings.lightShading }, { settings.lightStrength }, { settings.torchGlow }, { settings.dpad != Settings.DPAD_OFF }).also { mapView = it } },
+                        update = { it.visibility = if (state.mapMode) View.VISIBLE else View.GONE; if (settings.tiles) { settings.itemTileScale; settings.monsterGlow; settings.tileVariants; settings.lightShading; settings.lightStrength; settings.torchGlow; settings.mapAnimations; it.invalidate() } },
                         modifier = Modifier.fillMaxSize(),
                     )
                     (state.prompt as? GameState.Prompt.Aim)?.let { aim ->

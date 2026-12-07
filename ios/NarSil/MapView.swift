@@ -230,7 +230,7 @@ final class MapUIView: UIView {
         ticking = false
         curMap = map; curW = w; curH = h
         animTime = CACurrentMediaTime()
-        ctx.interpolationQuality = tilePx > 16 && tileset != "iron-and-ash" && tileset != "elven-manuscript" ? .default : .none
+        ctx.interpolationQuality = tilePx > 16 && tileset != "iron-and-ash" && tileset != "elven-manuscript" && tileset != "spirit-haunted" ? .default : .none
         for y in y0...y1 {
             for x in x0...x1 {
                 let i = NB.MAP_CELL_INTS * (y * w + x)
@@ -275,7 +275,8 @@ final class MapUIView: UIView {
     }
 
     /// Draws a tile, optionally multiplied by a colour (`tint`, keyed so the result is cached), rotated by quarter turns and flipped.
-    fileprivate func drawTile(_ t: Int, in r: CGRect, rage: Bool = false, tint: (key: Int, colour: UIColor)? = nil, turns: Int = 0, flip: Bool = false) {
+    typealias Tint = (key: Int, colour: UIColor, lift: UIColor?)
+    fileprivate func drawTile(_ t: Int, in r: CGRect, rage: Bool = false, tint: Tint? = nil, turns: Int = 0, flip: Bool = false) {
         guard var image = baseTile(t, rage: rage) else { return }
         if let tint {
             let key = (rage ? t | (1 << 20) : t) | ((tint.key + 1) << 21)
@@ -288,6 +289,9 @@ final class MapUIView: UIView {
                     rc.cgContext.setBlendMode(.multiply)
                     rc.cgContext.setFillColor(tint.colour.cgColor)
                     rc.cgContext.fill(box)
+                    if let lift = tint.lift {
+                        rc.cgContext.setBlendMode(.plusLighter); rc.cgContext.setFillColor(lift.cgColor); rc.cgContext.fill(box)
+                    }
                     base.draw(in: box, blendMode: .destinationIn, alpha: 1)
                 }
                 if tileCache.count > 6000 { tileCache.removeAll() }
@@ -466,16 +470,21 @@ extension MapUIView {
     }
 
     /// The colour multiplier for a variant shade (0-3, 4 = none), a light index (0-5 seen, 6 remembered, 7 off) and a flicker step (0-5).
-    fileprivate func tint(variant v: Int, light l: Int, flicker fl: Int) -> (key: Int, colour: UIColor)? {
+    fileprivate func tint(variant v: Int, light l: Int, flicker fl: Int) -> MapUIView.Tint? {
         if v == 4 && l == 7 { return nil }
         let base = v == 4 ? 1.0 : (255.0 - Double(v) * 7) / 255
+        let glow = defaults.object(forKey: "torchGlow") == nil ? 0.5 : defaults.double(forKey: "torchGlow")
         var (r, g, b) = (1.0, 1.0, 1.0)
-        if l == 6 { (r, g, b) = (0.34, 0.36, 0.48) } else if l < 6 {
-            let f = [0.30, 0.50, 0.75, 1.0][min(l, 3)] * (l >= 1 && l <= 3 ? 0.9 + 0.04 * Double(fl) : 1)
+        let strength = (defaults.object(forKey: "lightStrength") == nil ? 0.6 : defaults.double(forKey: "lightStrength")).rounded(toPlaces: 20)
+        func ease(_ f: Double) -> Double { 1 - strength * (1 - f) }
+        if l == 6 { (r, g, b) = (ease(0.34), ease(0.36), ease(0.48)) } else if l < 6 {
+            let f = ease([0.30, 0.50, 0.75, 1.0][min(l, 3)]) * (l >= 1 && l <= 3 && fl < 6 ? 0.95 + 0.01 * Double(fl) : 1)
             let warm = Double(min(l, 3)) / 3
             (r, g, b) = (f, f * (1 - 0.08 * warm), f * (1 - 0.28 * warm))
         }
-        return ((v * 8 + l) * 6 + fl, UIColor(red: min(1, base * r), green: min(1, base * g), blue: min(1, base * b), alpha: 1))
+        let lift = fl < 6 && l >= 1 && l <= 5 ? glow * Double(min(l, 3)) / 3 * (0.82 + 0.036 * Double(fl)) : 0
+        let liftColour = lift > 0 ? UIColor(red: 70 / 255 * lift, green: 42 / 255 * lift, blue: 14 / 255 * lift, alpha: 1) : nil
+        return ((v * 8 + l) * 7 + fl + 512 * Int(strength * 20) + 16384 * Int(glow * 20), UIColor(red: min(1, base * r), green: min(1, base * g), blue: min(1, base * b), alpha: 1), liftColour)
     }
 
     fileprivate func lightIndex(_ flags: Int) -> Int {
@@ -484,12 +493,12 @@ extension MapUIView {
         return min(5, (flags >> NB.TILE_LIGHT_SHIFT) & 7)
     }
 
-    fileprivate func filter(variant v: Int, flags: Int, _ x: Int, _ y: Int) -> (key: Int, colour: UIColor)? {
-        var fl = 2
+    fileprivate func filter(variant v: Int, flags: Int, _ x: Int, _ y: Int) -> MapUIView.Tint? {
+        var fl = 6
         if flags & NB.TILE_TORCH != 0 && mapAnim {
             ticking = true
-            let ph = Double(cellHash(x, y) & 0xff) * 0.04
-            fl = max(0, min(5, Int((sin(animTime * 7 + ph) * 0.6 + sin(animTime * 12.7 + ph * 2) * 0.4 + 1) * 2.5)))
+            let ph = Double(x) * 0.3 + Double(y) * 0.22 + Double(cellHash(x, y) & 0xff) * 0.002
+            fl = max(0, min(5, Int((sin(animTime * 1.7 + ph) * 0.65 + sin(animTime * 2.9 + ph * 1.5) * 0.35 + 1) * 2.5)))
         }
         return tint(variant: v, light: lightIndex(flags), flicker: fl)
     }
@@ -663,4 +672,9 @@ extension MapUIView {
             }
         }
     }
+}
+
+private extension Double {
+    /// Rounds to 1/`steps` (so a cache key can be formed from it).
+    func rounded(toPlaces steps: Double) -> Double { (self * steps).rounded() / steps }
 }
